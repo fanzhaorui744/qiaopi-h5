@@ -135,6 +135,7 @@
     padding:24px 20px; flex:1;
     box-shadow: 0 6px 20px rgba(107,68,35,0.15);
     position:relative; margin-bottom:12px;
+    display:flex; flex-direction:column; min-height:0;
   }
   .letter-paper::before {
     content:''; position:absolute; left:38px; top:0; bottom:0;
@@ -143,14 +144,25 @@
   .letter-greeting {
     font-family:'Cormorant Garamond', serif; font-style:italic;
     font-size:15px; color:#6b4423; margin-bottom:12px; padding-left:18px;
+    flex:none;
   }
   .letter-input {
-    width:100%; min-height:240px; border:none; outline:none;
+    flex:1; min-height:0; width:100%;
+    border:none; outline:none;
     background:transparent; resize:none;
+    overflow-y:auto;
     font-family:'Cormorant Garamond', 'Noto Serif SC', serif;
-    font-size:17px; line-height:2.1; color:#3d2f1f; padding-left:18px;
+    font-size:17px; line-height:34px; color:#3d2f1f;
+    padding:10px 0 10px 18px;
     background-image: repeating-linear-gradient(transparent 0, transparent 33px, rgba(107,68,35,0.15) 33px, rgba(107,68,35,0.15) 34px);
+    background-position:0 10px;
+    background-attachment:local;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(107,68,35,0.3) transparent;
   }
+  .letter-input::-webkit-scrollbar { width:4px; }
+  .letter-input::-webkit-scrollbar-thumb { background:rgba(107,68,35,0.25); border-radius:2px; }
+  .letter-input::-webkit-scrollbar-track { background:transparent; }
   .letter-input::placeholder { color:#a89878; font-style:italic; }
   .char-count { text-align:right; font-size:11px; color:#a89878; font-family:'Cormorant Garamond', serif; letter-spacing:1px; }
 
@@ -456,28 +468,77 @@
     color:#2a1a0a; font-family:'KaiTi','STKaiti','楷体',serif;
     text-shadow:0 0 2px rgba(240,226,192,0.8);
   }
-  .env-cn-to { right:12%; top:15%; font-size:22px; font-weight:700; letter-spacing:4px; }
-  .env-cn-addr { right:4%; top:18%; font-size:13px; letter-spacing:2px; }
-  .env-cn-from { left:4%; top:20%; font-size:13px; letter-spacing:2px; }
+  .env-cn-to { right:46%; top:13%; font-size:23px; font-weight:700; letter-spacing:6px;
+    text-shadow:0 0 3px rgba(250,243,221,.95),0 0 8px rgba(250,243,221,.7); }
+  .env-cn-addr { right:6%; top:15%; font-size:11px; letter-spacing:3px; line-height:1.15; }
+  .env-cn-from { left:7%; top:15%; font-size:12px; letter-spacing:3px; line-height:1.15; }
   .env-cn-money { left:12%; top:15%; font-size:14px; color:#a8322d; font-weight:700; letter-spacing:2px; }
+
+  .decor-layer-env {
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    pointer-events:none; z-index:5;
+  }
+  .decor-layer-env img, .decor-layer-env .seal {
+    pointer-events:auto;
+  }
+
+  /* 保存进度遮罩 */
+  .saving-overlay { position:fixed; inset:0; background:rgba(40,28,15,.8);
+    display:none; align-items:center; justify-content:center; z-index:200; }
+  .saving-overlay.active { display:flex; }
+  .saving-card { background:#f5e6c8; border:1px solid #c9a86a; border-radius:10px;
+    padding:26px 32px; text-align:center; max-width:82%; }
+  .saving-spin { width:42px; height:42px; border:4px solid #d9c39a;
+    border-top-color:#a8322d; border-radius:50%; margin:0 auto 16px;
+    animation:sspin .9s linear infinite; }
+  @keyframes sspin { to { transform:rotate(360deg); } }
+  #savingText { color:#3d2f1f; font-size:15px; line-height:1.5; }
+  #savingSub { color:#8a7350; font-size:12px; margin-top:6px; }
+
+  /* 手机保存预览 */
+  .save-preview {
+    position:fixed; inset:0; background:rgba(20,14,8,0.97); z-index:9999;
+    display:none; flex-direction:column;
+  }
+  .save-preview.active { display:flex; }
+  .sp-top {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 18px; color:#f0e2c0; font-size:13px;
+  }
+  .sp-close { font-size:26px; cursor:pointer; color:#f0e2c0; line-height:1; padding-left:12px; }
+  .sp-imgwrap { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; padding:6px; }
+  .sp-imgwrap img {
+    max-width:100%; max-height:100%; object-fit:contain;
+    -webkit-user-select:auto; user-select:auto; pointer-events:auto;
+  }
+  .sp-nav { display:flex; justify-content:space-between; align-items:center; padding:14px 22px; gap:12px; }
+  .sp-btn {
+    background:#6b4423; color:#f0e2c0; border:none; padding:10px 16px;
+    border-radius:6px; font-size:13px; cursor:pointer;
+  }
+  .sp-count { color:#f0e2c0; font-size:13px; }
+
+  .pm-thumb {
+    width:56px; height:56px; object-fit:contain; display:block; margin:0 auto;
+  }
 
   /* 英文信封模板 */
   .env-en-wrap {
-    position:relative; width:100%; aspect-ratio:1728/1692;
+    position:relative; width:100%; aspect-ratio:880/600;
   }
   .env-en-bg {
-    width:100%; height:100%; object-fit:contain; display:block;
+    width:100%; height:100%; object-fit:fill; display:block;
     filter: drop-shadow(0 2px 8px rgba(0,0,0,0.15));
   }
   .env-en-from {
-    position:absolute; top:14%; left:8%; width:32%;
-    font-family:'Cormorant Garamond',serif; font-size:11px;
-    line-height:1.6; color:#2a1a0a;
+    position:absolute; top:13.2%; left:6.7%; width:27.5%;
+    font-family:'Courier New',Courier,monospace; font-size:9px;
+    line-height:20px; color:#2a1a0a;
   }
   .env-en-to {
-    position:absolute; bottom:18%; right:8%; width:38%;
-    font-family:'Cormorant Garamond',serif; font-size:13px;
-    line-height:1.7; color:#2a1a0a; text-align:left;
+    position:absolute; top:57.5%; left:54.9%; width:39.5%;
+    font-family:'Courier New',Courier,monospace; font-size:12px;
+    line-height:52px; color:#2a1a0a; text-align:left;
   }
 
   /* 模态框（英文信封/英文信） */
@@ -514,24 +575,24 @@
 
   /* 中文信页 */
   .letter-cn-wrap {
-    flex:1; display:flex; flex-direction:column; align-items:center;
-    padding:10px 0; overflow:hidden;
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:8px 0; overflow-y:auto;
   }
   .letter-cn-paper {
-    position:relative; width:100%; flex:1; background:#faf3dd;
-    border:1px solid #c9b280; padding:20px 16px; overflow-y:auto;
+    position:relative; background:#faf3dd;
+    border:1px solid #c9b280; padding:20px 16px;
   }
   .letter-cn-content {
     writing-mode:vertical-rl; text-orientation:upright;
     font-family:'KaiTi','STKaiti','楷体',serif; font-size:16px;
-    line-height:2; color:#2a1a0a; height:100%;
+    line-height:2; color:#2a1a0a;
   }
   .letter-cn-content .lt-title {
     font-size:20px; font-weight:700; color:#a8322d; margin-left:12px;
   }
 
 </style>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.11/dist/html2canvas-pro.min.js"></script>
 </head>
 <body>
 
@@ -765,8 +826,8 @@
         <span class="panel-close" onclick="toggleDecor(false)">×</span>
       </div>
       <div style="font-size:11px; color:#6b4423; margin-bottom:8px; line-height:1.6;">
-        按住印章或贴纸，拖到信纸上的任意位置。<br>
-        Press and hold a seal or sticker, then drag it onto the letter.
+        点击印章、贴纸或邮戳，即添加到信纸中央，再按住可拖动位置。<br>
+        Tap a seal, sticker or postmark to add it at the center, then drag to move.
       </div>
 
       <div class="group-label">· 印 章 · Seals ·</div>
@@ -785,16 +846,36 @@
       <button class="translate-btn" onclick="toggleModal('modalEnvEn')">译 · EN</button>
     </div>
     <div class="env-cn-wrap">
-      <div class="env-cn-box">
+      <div class="env-cn-box" id="envCnBox">
         <img src="assets/envelope-cn.png" alt="侨批信封">
         <div class="env-cn-overlay">
           <div class="env-cn-text env-cn-to" id="resEnvTo">收批人</div>
           <div class="env-cn-text env-cn-addr" id="resEnvAddr">地址</div>
           <div class="env-cn-text env-cn-from" id="resEnvFrom">寄批人</div>
         </div>
+        <div class="decor-layer-env" id="decorLayerEnv"></div>
       </div>
     </div>
-    <button class="btn" onclick="goResultLetter()">下一步 · Next</button>
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button class="btn ghost" style="margin-top:0; flex:1;" onclick="toggleDecorEnv(true)">装饰 · Decorate</button>
+      <button class="btn" style="margin-top:0; flex:1;" onclick="goResultLetter()">下一步 · Next</button>
+    </div>
+
+    <!-- 信封装饰面板 -->
+    <div class="decor-panel" id="decorPanelEnv">
+      <div class="panel-title">
+        <span>装饰信封 · Decorate Envelope</span>
+        <span class="panel-close" onclick="toggleDecorEnv(false)">×</span>
+      </div>
+      <div style="font-size:11px; color:#6b4423; margin-bottom:8px; line-height:1.6;">
+        点击邮戳或印章，即添加到信封中央，再按住可拖动位置。<br>
+        Tap a postmark or seal to add it at the center, then drag to move.
+      </div>
+      <div class="group-label">· 邮 戳 · Postmarks ·</div>
+      <div class="decor-items" id="postmarkItemsEnv"></div>
+      <div class="group-label">· 印 章 · Seals ·</div>
+      <div class="decor-items" id="sealItemsEnv"></div>
+    </div>
   </section>
 
   <!-- ===== 结果：中文信 ===== -->
@@ -811,7 +892,7 @@
     </div>
     <div style="display:flex; gap:10px; margin-top:12px;">
       <button class="btn ghost" style="margin-top:0; flex:1;" onclick="toggleDecor2(true)">装饰 · Decorate</button>
-      <button class="btn" style="margin-top:0; flex:1;" onclick="saveBoth()">保存 · Save</button>
+      <button class="btn" id="saveBothBtn" style="margin-top:0; flex:1;" onclick="saveBoth()">保存 · Save</button>
     </div>
 
     <!-- 装饰面板2 -->
@@ -821,13 +902,15 @@
         <span class="panel-close" onclick="toggleDecor2(false)">×</span>
       </div>
       <div style="font-size:11px; color:#6b4423; margin-bottom:8px; line-height:1.6;">
-        按住印章或贴纸，拖到信纸上的任意位置。<br>
-        Press and hold a seal or sticker, then drag it onto the letter.
+        点击印章、贴纸或邮戳，即添加到信纸中央，再按住可拖动位置。<br>
+        Tap a seal, sticker or postmark to add it at the center, then drag to move.
       </div>
       <div class="group-label">· 印 章 · Seals ·</div>
       <div class="decor-items" id="sealItems2"></div>
       <div class="group-label">· 贴 纸 · Stickers ·</div>
       <div class="decor-items" id="stickerItems2"></div>
+      <div class="group-label">· 邮 戳 · Postmarks ·</div>
+      <div class="decor-items" id="postmarkItems2"></div>
     </div>
   </section>
 
@@ -854,6 +937,29 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <!-- 保存进度遮罩 -->
+  <div class="saving-overlay" id="savingOverlay">
+    <div class="saving-card">
+      <div class="saving-spin"></div>
+      <div id="savingText">生成中 1 / 4</div>
+      <div id="savingSub">Generating images, please wait...</div>
+    </div>
+  </div>
+
+  <!-- 手机端保存预览：长按保存到相册 -->
+  <div class="save-preview" id="savePreview">
+    <div class="sp-top">
+      <span id="spTitle">长按图片保存到相册 · Long press to save</span>
+      <span class="sp-close" onclick="closeSavePreview()">×</span>
+    </div>
+    <div class="sp-imgwrap"><img id="spImg" alt="letter"></div>
+    <div class="sp-nav">
+      <button class="sp-btn" id="spPrev" onclick="spSwitch(-1)">← 上一张</button>
+      <span class="sp-count" id="spCount">1 / 4</span>
+      <button class="sp-btn" id="spNext" onclick="spSwitch(1)">下一张 →</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -862,7 +968,24 @@
   function go(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
+    if (name === 'letter-en') alignPaperLines();
   }
+
+  // 信纸横线网格对齐：内容区高度取行高(34px)的整数倍，上下留白对称，横线铺满整页
+  function alignPaperLines() {
+    const ta = document.getElementById('enLetter');
+    if (!ta) return;
+    const LINE = 34, P = 10;
+    ta.style.paddingBottom = P + 'px';
+    const H = ta.clientHeight;
+    if (!H) return;
+    const n = Math.max(1, Math.round((H - 2 * P) / LINE));
+    ta.style.paddingBottom = Math.max(P, H - P - n * LINE) + 'px';
+  }
+  window.addEventListener('resize', alignPaperLines);
+  window.addEventListener('orientationchange', function(){ setTimeout(alignPaperLines, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignPaperLines);
+
   function updateCount() {
     const v = document.getElementById('enLetter').value.trim();
     document.getElementById('charCount').textContent = v ? v.split(/\s+/).length : 0;
@@ -896,7 +1019,7 @@
     try {
       const fullPrompt = "以下是一封英文家书的原文，请完成以下两步，严格按格式输出，不要加任何其他解释：\n\n【中文翻译】\n（通顺的中文翻译）\n\n【文白结合】\n（仿清末民初侨批风格的文白夹杂家书，称谓用'母亲大人膝下'或'父亲大人膝下'，语气恭敬恳切，保留原文意思）\n\n英文原文如下：\n" + state.en;
 
-      const raw = await callModel([{ role: "user", content: fullPrompt }]);
+      const raw = await callModel([{ role: "user", content: fullPrompt }], TRANSLATE_CONFIG);
 
       function extractSection(text, marker) {
         const re = new RegExp("【" + marker + "】([\\s\\S]*?)(?=【|$)");
@@ -989,6 +1112,21 @@
   function toggleModal(id) {
     const m = document.getElementById(id);
     m.classList.toggle('active');
+    if (m.classList.contains('active') && id === 'modalEnvEn') {
+      setTimeout(layoutEnvelope, 60);
+    }
+  }
+
+  // 英文信封文字随信封实际显示宽度缩放，对齐横线
+  function layoutEnvelope() {
+    const wrap = document.getElementById('modalEnvEnContent');
+    const s = wrap.clientWidth / 880;
+    const from = document.getElementById('envEnFrom');
+    const to = document.getElementById('envEnTo');
+    from.style.fontSize = (9 * s) + 'px';
+    from.style.lineHeight = (20 * s) + 'px';
+    to.style.fontSize = (12 * s) + 'px';
+    to.style.lineHeight = (52 * s) + 'px';
   }
 
   function renderResultEnvelope() {
@@ -999,11 +1137,11 @@
 
     // 英文信封模态框（左上角寄件人，右下角收件人）
     document.getElementById('envEnFrom').innerHTML =
-      (state.fromName || '—') + '<br>' +
-      (state.fromPlace || '');
+      (state.fromNameEn || state.fromName || '—') + '<br>' +
+      (state.fromPlaceEn || state.fromPlace || '');
     document.getElementById('envEnTo').innerHTML =
-      (state.toName || '—') + '<br>' +
-      (state.toPlace || '');
+      (state.toNameEn || state.toName || '—') + '<br>' +
+      (state.toPlaceEn || state.toPlace || '');
 
     // 英文信模态框
     document.getElementById('modalLetterEnContent').textContent = state.en || '';
@@ -1018,12 +1156,136 @@
     // 清空装饰
     document.getElementById('decorLayer2').innerHTML = '';
     go('result-letter-cn');
+    setTimeout(fitLetterPaper, 80);
+  }
+
+  // 计算竖排信纸尺寸：列高固定让浏览器自然分列，实测 scrollWidth 精确贴合
+  function fitLetterPaper() {
+    const paper = document.getElementById('letterCnPaper');
+    const wrap = paper.parentElement;
+    const content = document.getElementById('letterCnContent');
+    const line = 32, padX = 32, padY = 40;
+    const maxContentW = wrap.clientWidth - padX - 6;
+    const maxPerCol = Math.max(8, Math.floor((wrap.clientHeight - padY - 6) / line));
+    let perCol = Math.min(12, maxPerCol);
+    let colH = perCol * line, realW = 0;
+    // 固定列高→自然分列→读真实宽；超宽则增高（每列更多字）
+    for (let k = 0; k < 30; k++) {
+      content.style.height = colH + 'px';
+      realW = content.scrollWidth || content.offsetWidth;
+      if (realW <= maxContentW || perCol >= maxPerCol) break;
+      perCol += 2;
+      colH = perCol * line;
+    }
+    paper.style.width = (realW + padX) + 'px';
+    paper.style.height = (colH + padY) + 'px';
   }
 
   // 装饰面板2（中文信页用）
+  function toggleDecorEnv(show) {
+    document.getElementById('decorPanelEnv').classList.toggle('active', show);
+  }
+
+  function buildDecorItemsEnv() {
+    const pmBox = document.getElementById('postmarkItemsEnv');
+    pmBox.innerHTML = '';
+    POSTMARKS.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'decor-item';
+      div.innerHTML = '<img src="' + p.src + '" class="pm-thumb"><div class="hint">' + p.label + '</div>';
+      div.addEventListener('click', () => addToEnv(p, 'image'));
+      pmBox.appendChild(div);
+    });
+    const sealBox = document.getElementById('sealItemsEnv');
+    sealBox.innerHTML = '';
+    SEALS.forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'decor-item';
+      div.innerHTML = '<div class="seal ' + s.cls + '">' + s.text + '</div><div class="hint">' + s.label + '</div>';
+      div.addEventListener('click', () => addToEnv(s, 'seal'));
+      sealBox.appendChild(div);
+    });
+  }
+
+  // 高性能拖拽核心：transform:translate3d（GPU合成，不触发重排）+ 时间戳节流
+  // 返回 beginDrag：元素创建后立即调用，接管"从面板拖出"的当前手势
+  function makeDraggable(el, container, startX, startY, offX, offY) {
+    el.style.position = 'absolute';
+    el.style.left = '0'; el.style.top = '0';
+    el.style.margin = '0';
+    el.style.pointerEvents = 'auto';
+    el.style.touchAction = 'none';
+    el.style.willChange = 'transform';
+    let x = startX, y = startY, tx = x, ty = y, lastRender = 0;
+    function render() { el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; }
+    render();
+    container.appendChild(el);
+    function beginDrag(ev) {
+      if (ev.stopPropagation) ev.stopPropagation();
+      if (ev.preventDefault) ev.preventDefault();
+      let active = true;
+      function move(ev2) {
+        if (!active) return;
+        const r = container.getBoundingClientRect();
+        tx = ev2.clientX - r.left - offX;
+        ty = ev2.clientY - r.top - offY;
+        const now = (window.performance && performance.now) ? performance.now() : Date.now();
+        if (now - lastRender >= 16) { lastRender = now; x = tx; y = ty; render(); }
+      }
+      function up() {
+        if (!active) return;
+        active = false;
+        x = tx; y = ty; render();  // 最终位置立即渲染
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', up);
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+      document.addEventListener('pointercancel', up);
+    }
+    el.addEventListener('pointerdown', beginDrag);  // 后续二次拖拽
+    return beginDrag;
+  }
+
+  // 点击装饰：在信封中央生成，随后按住可拖动
+  function addToEnv(item, kind) {
+    const layer = document.getElementById('decorLayerEnv');
+    let el, offX;
+    if (kind === 'image') {
+      el = document.createElement('img');
+      el.src = item.src;
+      el.style.width = '70px'; el.style.height = 'auto';
+      offX = 35;
+    } else {
+      el = document.createElement('div');
+      el.className = 'seal ' + item.cls;
+      el.textContent = item.text;
+      el.style.fontSize = '14px';
+      el.style.width = '50px'; el.style.height = '50px';
+      offX = 25;
+    }
+    el.style.zIndex = '10';
+    el.style.cursor = 'grab';
+    el.style.userSelect = 'none';
+    const cx = layer.clientWidth/2 - offX, cy = layer.clientHeight/2 - offX;
+    makeDraggable(el, layer, cx, cy, offX, offX);
+    toggleDecorEnv(false);
+    toast('已添加 · 按住可拖动');
+  }
+
   function toggleDecor2(show) {
     document.getElementById('decorPanel2').classList.toggle('active', show);
   }
+
+  const POSTMARKS = [
+    { src: "assets/pm-singapore.png", label: "Singapore", type: "postmark" },
+    { src: "assets/pm-hongkong.png", label: "Hong Kong", type: "postmark" },
+    { src: "assets/pm-shantou.png", label: "Shantou", type: "postmark" },
+    { src: "assets/pm-qiaopiju.png", label: "Qiaopi Bureau", type: "postmark" },
+    { src: "assets/pm-seal-square.png", label: "Seal", type: "postmark" },
+    { src: "assets/pm-seal-vert.png", label: "Vertical Seal", type: "postmark" },
+  ];
 
   function buildDecorItems2() {
     const sealBox = document.getElementById('sealItems2');
@@ -1032,7 +1294,7 @@
       const div = document.createElement('div');
       div.className = 'decor-item';
       div.innerHTML = '<div class="seal ' + s.cls + '">' + s.text + '</div><div class="hint">' + s.label + '</div>';
-      div.addEventListener('pointerdown', e => startDragFromPanel2(e, s));
+      div.addEventListener('click', () => addToLetter(s, 'seal'));
       sealBox.appendChild(div);
     });
     const stickerBox = document.getElementById('stickerItems2');
@@ -1041,70 +1303,205 @@
       const div = document.createElement('div');
       div.className = 'decor-item';
       div.innerHTML = '<div class="' + s.cls + '">' + s.text + '</div><div class="hint">' + s.label + '</div>';
-      div.addEventListener('pointerdown', e => startDragFromPanel2(e, s));
+      div.addEventListener('click', () => addToLetter(s, 'sticker'));
       stickerBox.appendChild(div);
     });
+    const pmBox = document.getElementById('postmarkItems2');
+    pmBox.innerHTML = '';
+    POSTMARKS.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'decor-item';
+      div.innerHTML = '<img src="' + p.src + '" class="pm-thumb"><div class="hint">' + p.label + '</div>';
+      div.addEventListener('click', () => addToLetter(p, 'image'));
+      pmBox.appendChild(div);
+    });
   }
 
-  function startDragFromPanel2(e, item) {
-    e.preventDefault();
-    const paper = document.getElementById('letterCnPaper');
-    const rect = paper.getBoundingClientRect();
-    const el = document.createElement('div');
-    el.className = item.type === 'seal' ? 'seal ' + item.cls : item.cls;
-    el.textContent = item.text;
-    el.style.position = 'absolute';
-    el.style.left = (e.clientX - rect.left - 30) + 'px';
-    el.style.top = (e.clientY - rect.top - 30) + 'px';
+  // 点击装饰：在信纸中央生成，随后按住可拖动
+  function addToLetter(item, kind) {
+    const layer = document.getElementById('decorLayer2');
+    let el, offX, offY;
+    if (kind === 'image') {
+      el = document.createElement('img');
+      el.src = item.src;
+      el.style.width = '90px'; el.style.height = 'auto';
+      offX = 45; offY = 45;
+    } else if (kind === 'seal') {
+      el = document.createElement('div');
+      el.className = 'seal ' + item.cls;
+      el.textContent = item.text;
+      offX = 30; offY = 30;
+    } else {
+      el = document.createElement('div');
+      el.className = item.cls;
+      el.textContent = item.text;
+      offX = 30; offY = 18;
+    }
     el.style.zIndex = '10';
     el.style.cursor = 'grab';
-    paper.appendChild(el);
-
-    let dragging = true;
-    function move(ev) {
-      if (!dragging) return;
-      el.style.left = (ev.clientX - rect.left - 30) + 'px';
-      el.style.top = (ev.clientY - rect.top - 30) + 'px';
-    }
-    function up() {
-      dragging = false;
-      document.removeEventListener('pointermove', move);
-      document.removeEventListener('pointerup', up);
-    }
-    // 允许再次拖动已放置的元素
-    el.addEventListener('pointerdown', function(ev) {
-      ev.stopPropagation();
-      dragging = true;
-      document.addEventListener('pointermove', move);
-      document.addEventListener('pointerup', up);
-    });
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', up);
+    el.style.userSelect = 'none';
+    const cx = layer.clientWidth/2 - offX, cy = layer.clientHeight/2 - offY;
+    makeDraggable(el, layer, cx, cy, offX, offY);
     toggleDecor2(false);
+    toast('已添加 · 按住可拖动');
   }
 
-  // 保存中文信封 + 英文信封（两张图）
-  async function saveBoth() {
-    toast('正在生成图片...');
-    try {
-      // 1. 保存中文信封
-      const envBox = document.querySelector('.env-cn-box');
-      if (envBox && window.html2canvas) {
-        const canvas1 = await html2canvas(envBox, { backgroundColor: null, scale: 2, useCORS: true, logging: false });
-        downloadCanvas(canvas1, '侨批信封_ChineseEnvelope.png');
-      }
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent);
+  }
 
-      // 2. 保存中文信（含装饰）
-      const paper = document.getElementById('letterCnPaper');
-      if (paper && window.html2canvas) {
-        const canvas2 = await html2canvas(paper, { backgroundColor: '#faf3dd', scale: 2, useCORS: true, logging: false });
-        downloadCanvas(canvas2, '侨批家书_ChineseLetter.png');
+  // 把竖排元素的每个字按浏览器自身布局展开为绝对定位单字（html2canvas 竖排解析有 bug）
+  function flattenOne(v, container) {
+    const cRect = container.getBoundingClientRect();
+    const vRect = v.getBoundingClientRect();
+    const cover = document.createElement('div');
+    cover.style.cssText = 'position:absolute;left:' + (vRect.left - cRect.left) +
+      'px;top:' + (vRect.top - cRect.top) + 'px;width:' + vRect.width +
+      'px;height:' + vRect.height + 'px;z-index:30;';
+    const walker = document.createTreeWalker(v, NodeFilter.SHOW_TEXT, null);
+    let tn;
+    while ((tn = walker.nextNode())) {
+      const text = tn.nodeValue;
+      const pcs = getComputedStyle(tn.parentElement);
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (/\s/.test(ch)) continue;
+        const range = document.createRange();
+        range.setStart(tn, i); range.setEnd(tn, i + 1);
+        const r = range.getBoundingClientRect();
+        const span = document.createElement('span');
+        span.textContent = ch;
+        span.style.cssText = 'position:absolute;left:' + (r.left - vRect.left) +
+          'px;top:' + (r.top - vRect.top) + 'px;width:' + r.width + 'px;height:' +
+          r.height + 'px;font-family:' + pcs.fontFamily + ';font-size:' + pcs.fontSize +
+          ';font-weight:' + pcs.fontWeight + ';color:' + pcs.color +
+          ';line-height:1;display:flex;align-items:center;justify-content:center;';
+        cover.appendChild(span);
       }
-
-      toast('两张图片已保存 · Saved');
-    } catch (err) {
-      alert('保存失败：' + err.message);
     }
+    container.appendChild(cover);
+    v.style.visibility = 'hidden';
+    return function () { cover.remove(); v.style.visibility = ''; };
+  }
+
+  // 截取某页内的目标元素：非当前页临时离屏显示，竖排文字 flatten，截完还原
+  async function captureView(viewEl, targetEl, bg, verticalSelectors) {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const wasActive = viewEl.classList.contains('active');
+    const prevStyle = viewEl.getAttribute('style');
+    if (!wasActive) {
+      // 原位显示、压到当前页下方（被遮挡但正常渲染、图片正常加载）
+      viewEl.style.cssText = 'display:flex;z-index:1;opacity:1;';
+      await wait(220);
+    }
+    const restores = [];
+    for (const sel of (verticalSelectors || [])) {
+      targetEl.querySelectorAll(sel).forEach(v => restores.push(flattenOne(v, targetEl)));
+    }
+    await wait(80);
+    let canvas;
+    try {
+      canvas = await html2canvas(targetEl,
+        { backgroundColor: bg, scale: 2, useCORS: true, logging: false });
+    } finally {
+      restores.forEach(r => r());
+      if (!wasActive) {
+        if (prevStyle) viewEl.setAttribute('style', prevStyle);
+        else viewEl.removeAttribute('style');
+      }
+    }
+    return canvas;
+  }
+
+  // 生成 4 张图：中文信封、英文信封、中文家书、英文家书
+  async function buildAllCanvases(onProgress) {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    // 1. 中文信封（含装饰，竖排文字）
+    onProgress && onProgress(1, '中文信封 Chinese Envelope');
+    const c1 = await captureView(document.getElementById('view-result-env-cn'),
+      document.getElementById('envCnBox'), null, ['.env-cn-text']);
+    await wait(150);
+    // 2. 英文信封（横排）
+    onProgress && onProgress(2, '英文信封 English Envelope');
+    const envModal = document.getElementById('modalEnvEn');
+    envModal.classList.add('active');
+    layoutEnvelope();
+    await wait(650);
+    const c2 = await html2canvas(document.querySelector('.env-en-wrap'),
+      { backgroundColor: null, scale: 2, useCORS: true, logging: false });
+    envModal.classList.remove('active');
+    await wait(150);
+    // 3. 中文家书（竖排文字）
+    onProgress && onProgress(3, '中文家书 Chinese Letter');
+    const c3 = await captureView(document.getElementById('view-result-letter-cn'),
+      document.getElementById('letterCnPaper'), '#faf3dd', ['#letterCnContent']);
+    await wait(150);
+    // 4. 英文家书（横排）
+    onProgress && onProgress(4, '英文家书 English Letter');
+    const letModal = document.getElementById('modalLetterEn');
+    letModal.classList.add('active');
+    await wait(450);
+    const c4 = await html2canvas(document.getElementById('modalLetterEnContent'),
+      { backgroundColor: '#faf3dd', scale: 2, useCORS: true, logging: false });
+    letModal.classList.remove('active');
+    return [c1, c2, c3, c4];
+  }
+
+  async function saveBoth() {
+    if (typeof html2canvas === 'undefined') {
+      alert('截图组件未加载，请检查网络后刷新 / Screenshot library not loaded, please refresh.');
+      return;
+    }
+    const btn = document.getElementById('saveBothBtn');
+    const overlay = document.getElementById('savingOverlay');
+    if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+    overlay.classList.add('active');
+    const setProg = (n, label) => {
+      document.getElementById('savingText').textContent = '生成中 ' + n + ' / 4 · ' + label;
+    };
+    try {
+      const canvases = await buildAllCanvases(setProg);
+      const names = ['01_中文信封_ChineseEnvelope.png','02_英文信封_EnglishEnvelope.png',
+                     '03_中文家书_ChineseLetter.png','04_英文家书_EnglishLetter.png'];
+      overlay.classList.remove('active');
+      if (isMobileDevice()) {
+        // 手机：全屏预览，逐张长按保存到相册
+        const urls = canvases.map(c => c.toDataURL('image/png'));
+        openSavePreview(urls);
+      } else {
+        // 桌面：逐张弹保存框
+        for (let i = 0; i < 4; i++) downloadCanvas(canvases[i], names[i]);
+        toast('4张图片已保存 · Saved 4 images');
+      }
+    } catch (err) {
+      overlay.classList.remove('active');
+      document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+      alert('保存失败 Save failed：' + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+    }
+  }
+
+  // ===== 手机保存预览：长按图片存相册 =====
+  let spUrls = [], spIndex = 0;
+  function openSavePreview(urls) {
+    spUrls = urls; spIndex = 0; spRender();
+    document.getElementById('savePreview').classList.add('active');
+  }
+  function spRender() {
+    document.getElementById('spImg').src = spUrls[spIndex];
+    document.getElementById('spCount').textContent = (spIndex + 1) + ' / ' + spUrls.length;
+    document.getElementById('spPrev').style.visibility = spIndex === 0 ? 'hidden' : 'visible';
+    document.getElementById('spNext').textContent = spIndex === spUrls.length - 1 ? '完成 Done' : '下一张 →';
+  }
+  function spSwitch(dir) {
+    if (dir === 1 && spIndex === spUrls.length - 1) { closeSavePreview(); return; }
+    spIndex = Math.max(0, Math.min(spUrls.length - 1, spIndex + dir));
+    spRender();
+  }
+  function closeSavePreview() {
+    document.getElementById('savePreview').classList.remove('active');
+    document.getElementById('spImg').src = '';
   }
 
   function downloadCanvas(canvas, filename) {
@@ -1160,61 +1557,158 @@
   ];
 
 
-  // ============ 拍照识别 ============
+  // ============ 模型配置（统一走 FC 代理，按场景切换 key/模型/温度） ============
   const SCAN_API = "https://qiaopi-proxy-glfhwtdxma.cn-hangzhou.fcapp.run/";
-  const SCAN_KEY = "sk-3ac616faf0042bf59f89f97b3aca507bf176c8e544796fd1f4fc50f39f4b5829";
-  const SCAN_MODEL = "glm-5.3-flash";
+  // 拍照识别 OCR：gpt-6.2-sol，手写体识别准、出结果快
+  const OCR_CONFIG = {
+    key: "sk-3ac616faf0042bf59f89f97b3aca507bf176c8e544796fd1f4fc50f39f4b5829",
+    model: "gpt-6.2-sol",
+    temperature: 0
+  };
+  // 手动写信翻译：deepseek-v4.1-flash，纯文本快、文白文笔好
+  const TRANSLATE_CONFIG = {
+    key: "sk-952754f194ae16ce1bf1faceef2e52f057f085380573ffdf2a75cf925dafcef9",
+    model: "deepseek-v4.1-flash",
+    temperature: 0
+  };
   let scanImageB64 = "";
 
-  async function callModel(messages) {
-    const resp = await fetch(SCAN_API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + SCAN_KEY
-      },
-      body: JSON.stringify({ model: SCAN_MODEL, messages: messages, temperature: 0.3 })
-    });
-    if (!resp.ok) throw new Error("API error " + resp.status);
-    const data = await resp.json();
-    return data.choices[0].message.content.trim();
+  async function callModel(messages, cfg) {
+    cfg = cfg || OCR_CONFIG;
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (attempt > 0) await new Promise(r => setTimeout(r, 2000 * attempt));
+        const resp = await fetch(SCAN_API, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + cfg.key
+          },
+          body: JSON.stringify({ model: cfg.model, messages: messages, temperature: cfg.temperature })
+        });
+        if (!resp.ok) {
+          const et = await resp.text();
+          throw new Error("API error " + resp.status + " " + et.substring(0, 100));
+        }
+        const data = await resp.json();
+        const content = data.choices[0].message.content.trim();
+        if (!content) throw new Error("empty response");
+        return content;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr;
   }
 
-  // 上传图片后立刻后台处理，同时跳到填信封页
-  function handleScanFile(input) {
+  // 压缩图片：用 createObjectURL 加载（省内存，手机可靠）；最大边 1000，JPEG 0.65
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      let objectUrl = null;
+      try {
+        objectUrl = URL.createObjectURL(file);
+      } catch (e) { resolve(''); return; }
+      const img = new Image();
+      img.onload = function() {
+        let result = '';
+        try {
+          const MAX = 1000;
+          let w = img.width, h = img.height;
+          if (w && h) {
+            if (w > MAX || h > MAX) {
+              if (w >= h) { h = Math.round(h * MAX / w); w = MAX; }
+              else { w = Math.round(w * MAX / h); h = MAX; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            result = canvas.toDataURL('image/jpeg', 0.65);
+          }
+        } catch (e) { result = ''; }
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        resolve(result);
+      };
+      img.onerror = function() {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        resolve('');
+      };
+      img.src = objectUrl;
+    });
+  }
+
+  // 上传图片后先压缩，再后台处理，同时跳到填信封页
+  async function handleScanFile(input) {
     const file = input.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      scanImageB64 = e.target.result;
-      state.scanStatus = "processing";
-      state.scanResult = null;
-      // 后台异步处理，不等待
-      runScanPipeline();
-      // 立刻跳到填信封页
-      go("scan-envelope");
-    };
-    reader.readAsDataURL(file);
+    scanImageB64 = await compressImage(file);
+    if (!scanImageB64 || scanImageB64.length < 100) {
+      alert('图片处理失败，请换一张照片或截图重试。\nImage processing failed, please try another photo.');
+      return;
+    }
+    state.scanStatus = "processing";
+    state.scanResult = null;
+    runScanPipeline();
+    go("scan-envelope");
+    const kb = Math.round(scanImageB64.length * 3 / 4 / 1024);
+    setTimeout(function() { toast('图片已压缩至 ' + kb + 'KB · Compressed to ' + kb + 'KB'); }, 600);
   }
 
   // 示例演示：加载预设示例图片，走完整 OCR+翻译+文白结合流程
-  async function runSampleDemo() {
-    try {
-      const resp = await fetch('assets/sample-letter.jpg');
-      if (!resp.ok) throw new Error('示例图片加载失败 ' + resp.status);
-      const blob = await resp.blob();
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        scanImageB64 = e.target.result;
-        state.scanStatus = "processing";
-        state.scanResult = null;
-        runScanPipeline();
-        go("scan-envelope");
-      };
-      reader.readAsDataURL(blob);
-    } catch (err) {
-      toast('示例演示失败：' + err.message);
-    }
+  function runSampleDemo() {
+    // 预设示例内容，不依赖 API，直接展示全流程
+    state.fromName = "陈亚福";
+    state.fromPlace = "新加坡 叻埠";
+    state.toName = "父亲大人";
+    state.toPlace = "福建泉州 晋江";
+    state.fromNameEn = "Yafu Chen";
+    state.fromPlaceEn = "Singapore";
+    state.toNameEn = "Father";
+    state.toPlaceEn = "Jinjiang, Quanzhou, Fujian";
+    state.en = `Dear Father,
+
+I hope this letter finds you well. It has been three years since I left home for Nanyang. The journey was long and difficult, but I have found work at a trading firm in Singapore.
+
+Please accept the twenty dollars enclosed with this letter. Use it to buy medicine for Mother's cough and repair the leaky roof before the rainy season.
+
+I miss the taste of Mother's cooking and the sound of your erhu in the evening. Tell my younger brother to study hard — education is the only way out of poverty.
+
+I will return home as soon as I have saved enough. Until then, please take care of your health.
+
+Your loving son,
+Yafu`;
+
+    state.scanResult = {
+      en: state.en,
+      cn: `亲爱的父亲：
+
+希望您一切安好。我离家下南洋已有三年。路途漫长而艰辛，但我已在新加坡一家贸易行找到工作。
+
+随信附上二十元，请收下。用这些钱给母亲买药治咳嗽，并在雨季来临前修好漏雨的屋顶。
+
+我想念母亲做的饭菜，也想念夜晚您拉二胡的声音。告诉弟弟要努力读书——读书是摆脱贫困的唯一出路。
+
+等我攒够了钱就回家。在此之前，请务必保重身体。
+
+您的儿子
+亚福`,
+      classical: `父亲大人膝下：
+
+敬禀者，儿离家三载，远涉重洋，抵叻埠。初时水土不服，幸得同乡照应，现已在商行谋得差事，粗可安身，请勿挂念。
+
+随信付去银二十元，望父亲大人查收。其中一半为母亲买药之资，另一半用作修缮屋瓦，免雨季漏湿之苦。
+
+儿在外日夜思念故土，尤念母亲灶上羹汤、父亲灯下二胡。弟年渐长，务须督其勤学，寒窗苦读方能改换门庭。
+
+俟儿积蓄稍丰，即束装归里。伏惟珍重，不尽欲言。
+
+儿 亚福 叩上`
+    };
+    state.writeResult = state.scanResult;
+
+    renderResultEnvelope();
+    go('result-env-cn');
+    toast('示例已加载 · Demo loaded');
   }
 
   // 后台完整工作流：OCR + 翻译 + 文白结合（一次调用）
@@ -1227,7 +1721,7 @@
           { type: "text", text: fullPrompt },
           { type: "image_url", image_url: { url: scanImageB64 } }
         ]}
-      ]);
+      ], OCR_CONFIG);
 
       function extractSection(text, marker) {
         const re = new RegExp("【" + marker + "】([\\s\\S]*?)(?=【|$)");
@@ -1447,7 +1941,7 @@
     dragState = null;
   });
 
-  buildDecorItems(); buildDecorItems2();
+  buildDecorItems(); buildDecorItems2(); buildDecorItemsEnv();
 
   let toastTimer;
   function toast(msg) {
