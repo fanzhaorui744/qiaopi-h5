@@ -135,6 +135,7 @@
     padding:24px 20px; flex:1;
     box-shadow: 0 6px 20px rgba(107,68,35,0.15);
     position:relative; margin-bottom:12px;
+    display:flex; flex-direction:column; min-height:0;
   }
   .letter-paper::before {
     content:''; position:absolute; left:38px; top:0; bottom:0;
@@ -143,14 +144,25 @@
   .letter-greeting {
     font-family:'Cormorant Garamond', serif; font-style:italic;
     font-size:15px; color:#6b4423; margin-bottom:12px; padding-left:18px;
+    flex:none;
   }
   .letter-input {
-    width:100%; min-height:240px; border:none; outline:none;
+    flex:1; min-height:0; width:100%;
+    border:none; outline:none;
     background:transparent; resize:none;
+    overflow-y:auto;
     font-family:'Cormorant Garamond', 'Noto Serif SC', serif;
-    font-size:17px; line-height:2.1; color:#3d2f1f; padding-left:18px;
+    font-size:17px; line-height:34px; color:#3d2f1f;
+    padding:10px 0 10px 18px;
     background-image: repeating-linear-gradient(transparent 0, transparent 33px, rgba(107,68,35,0.15) 33px, rgba(107,68,35,0.15) 34px);
+    background-position:0 10px;
+    background-attachment:local;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(107,68,35,0.3) transparent;
   }
+  .letter-input::-webkit-scrollbar { width:4px; }
+  .letter-input::-webkit-scrollbar-thumb { background:rgba(107,68,35,0.25); border-radius:2px; }
+  .letter-input::-webkit-scrollbar-track { background:transparent; }
   .letter-input::placeholder { color:#a89878; font-style:italic; }
   .char-count { text-align:right; font-size:11px; color:#a89878; font-family:'Cormorant Garamond', serif; letter-spacing:1px; }
 
@@ -956,7 +968,24 @@
   function go(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
+    if (name === 'letter-en') alignPaperLines();
   }
+
+  // 信纸横线网格对齐：内容区高度取行高(34px)的整数倍，上下留白对称，横线铺满整页
+  function alignPaperLines() {
+    const ta = document.getElementById('enLetter');
+    if (!ta) return;
+    const LINE = 34, P = 10;
+    ta.style.paddingBottom = P + 'px';
+    const H = ta.clientHeight;
+    if (!H) return;
+    const n = Math.max(1, Math.round((H - 2 * P) / LINE));
+    ta.style.paddingBottom = Math.max(P, H - P - n * LINE) + 'px';
+  }
+  window.addEventListener('resize', alignPaperLines);
+  window.addEventListener('orientationchange', function(){ setTimeout(alignPaperLines, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignPaperLines);
+
   function updateCount() {
     const v = document.getElementById('enLetter').value.trim();
     document.getElementById('charCount').textContent = v ? v.split(/\s+/).length : 0;
@@ -990,7 +1019,7 @@
     try {
       const fullPrompt = "以下是一封英文家书的原文，请完成以下两步，严格按格式输出，不要加任何其他解释：\n\n【中文翻译】\n（通顺的中文翻译）\n\n【文白结合】\n（仿清末民初侨批风格的文白夹杂家书，称谓用'母亲大人膝下'或'父亲大人膝下'，语气恭敬恳切，保留原文意思）\n\n英文原文如下：\n" + state.en;
 
-      const raw = await callModel([{ role: "user", content: fullPrompt }]);
+      const raw = await callModel([{ role: "user", content: fullPrompt }], TRANSLATE_CONFIG);
 
       function extractSection(text, marker) {
         const re = new RegExp("【" + marker + "】([\\s\\S]*?)(?=【|$)");
@@ -1528,13 +1557,24 @@
   ];
 
 
-  // ============ 拍照识别 ============
+  // ============ 模型配置（统一走 FC 代理，按场景切换 key/模型/温度） ============
   const SCAN_API = "https://qiaopi-proxy-glfhwtdxma.cn-hangzhou.fcapp.run/";
-  const SCAN_KEY = "sk-3ac616faf0042bf59f89f97b3aca507bf176c8e544796fd1f4fc50f39f4b5829";
-  const SCAN_MODEL = "glm-5.3-flash";
+  // 拍照识别 OCR：gpt-6.2-sol，手写体识别准、出结果快
+  const OCR_CONFIG = {
+    key: "sk-3ac616faf0042bf59f89f97b3aca507bf176c8e544796fd1f4fc50f39f4b5829",
+    model: "gpt-6.2-sol",
+    temperature: 0
+  };
+  // 手动写信翻译：deepseek-v4.1-flash，纯文本快、文白文笔好
+  const TRANSLATE_CONFIG = {
+    key: "sk-952754f194ae16ce1bf1faceef2e52f057f085380573ffdf2a75cf925dafcef9",
+    model: "deepseek-v4.1-flash",
+    temperature: 0
+  };
   let scanImageB64 = "";
 
-  async function callModel(messages) {
+  async function callModel(messages, cfg) {
+    cfg = cfg || OCR_CONFIG;
     let lastErr;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -1543,9 +1583,9 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + SCAN_KEY
+            "Authorization": "Bearer " + cfg.key
           },
-          body: JSON.stringify({ model: SCAN_MODEL, messages: messages, temperature: 0.3 })
+          body: JSON.stringify({ model: cfg.model, messages: messages, temperature: cfg.temperature })
         });
         if (!resp.ok) {
           const et = await resp.text();
@@ -1681,7 +1721,7 @@ Yafu`;
           { type: "text", text: fullPrompt },
           { type: "image_url", image_url: { url: scanImageB64 } }
         ]}
-      ]);
+      ], OCR_CONFIG);
 
       function extractSection(text, marker) {
         const re = new RegExp("【" + marker + "】([\\s\\S]*?)(?=【|$)");

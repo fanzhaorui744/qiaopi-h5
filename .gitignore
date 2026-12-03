@@ -1,0 +1,11 @@
+# 调试/临时脚本与截图
+_*.py
+_*.js
+_*.png
+_*.jpg
+_shots/
+_assets_orig/
+
+# 系统
+Thumbs.db
+.DS_Store
