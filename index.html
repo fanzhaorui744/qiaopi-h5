@@ -73,13 +73,16 @@
   /* ============ 欢迎页 ============ */
   #view-welcome { align-items:center; justify-content:center; text-align:center; }
   .welcome-stamp {
-    width:110px; height:110px; border:2px solid #a8322d; border-radius:50%;
-    color:#a8322d; display:flex; align-items:center; justify-content:center;
-    font-size:14px; letter-spacing:2px; line-height:1.5;
-    transform: rotate(-12deg); margin-bottom:32px;
-    font-family: 'Cormorant Garamond', serif;
-    opacity:.85;
+    width:132px; height:auto; margin-bottom:28px; padding:0;
+    border:none; background:transparent; cursor:pointer;
+    transform: rotate(-8deg);
+    filter: sepia(.12) contrast(1.02);
   }
+  .welcome-stamp img {
+    width:100%; display:block; mix-blend-mode:multiply;
+    border-radius:6px;
+  }
+  .welcome-stamp:active { transform: rotate(-8deg) scale(.96); }
   .welcome-title { font-size: 38px; font-weight:900; letter-spacing:8px; color:#3d2f1f; margin-bottom:8px; }
   .welcome-subtitle-en {
     font-family:'Cormorant Garamond', serif; font-style:italic;
@@ -482,6 +485,110 @@
     pointer-events:auto;
   }
 
+  /* ===== 信封正反面翻转 ===== */
+  .env-flip { perspective:1500px; width:280px; max-width:82vw; margin:0 auto; }
+  .env-flip-inner { position:relative; width:100%; }
+  .env-face {
+    transition:transform .6s cubic-bezier(.4,.2,.2,1), opacity .45s ease;
+    transform-origin:center center;
+  }
+  .env-front { position:relative; }
+  .env-front .env-cn-box { width:100%; max-height:none; }
+  .env-back {
+    position:absolute; inset:0; overflow:hidden;
+    border:1px solid #c9b280; background:#e8d5a8;
+    box-shadow:0 10px 30px rgba(107,68,35,.25);
+    transform:rotateY(180deg); opacity:0; pointer-events:none;
+  }
+  .env-flip.flipped .env-front {
+    transform:rotateY(-180deg); opacity:0; pointer-events:none;
+  }
+  .env-flip.flipped .env-back {
+    transform:rotateY(0); opacity:1; pointer-events:auto;
+  }
+  .env-back > img.back-bg { width:100%; height:100%; object-fit:fill; display:block; }
+
+  /* 固定印章（位置固定，点击看介绍，不可拖动） */
+  .fixed-seal {
+    position:absolute; z-index:6; cursor:pointer; pointer-events:auto;
+    mix-blend-mode:multiply; filter:sepia(.12);
+  }
+  .env-cn-box img.fixed-ruyi {
+    width:42px; right:7%; top:3.2%; transform:rotate(6deg);
+    filter:drop-shadow(0 1px 1px rgba(90,30,20,.25));
+  }
+  .env-back img.fixed-piju-back {
+    width:64px; right:8%; top:4%; transform:rotate(-9deg); opacity:.92;
+    filter:drop-shadow(0 1px 1px rgba(90,30,20,.25));
+  }
+
+  /* 英文地址切换层（小眼睛） */
+  .env-en-overlay {
+    position:absolute; inset:0; z-index:7; display:none;
+    background:rgba(247,238,214,.95);
+    font-family:'Cormorant Garamond',serif; color:#3d2f1f;
+  }
+  .env-en-overlay.show { display:block; animation:fadeIn .25s ease; }
+  .env-en-overlay .en-from { position:absolute; left:24px; top:16%; font-size:12px; line-height:1.7; }
+  .env-en-overlay .en-to { position:absolute; right:24px; bottom:22%; text-align:right; font-size:15px; line-height:1.6; font-weight:600; }
+  .env-en-overlay .en-tag { position:absolute; left:24px; bottom:9%; font-size:10px; letter-spacing:3px; color:#a8322d; }
+
+  /* 结果页头部：返回 / 眼睛 */
+  .header-side { display:flex; align-items:center; gap:8px; min-width:60px; }
+  .header-side.right { justify-content:flex-end; }
+  .header-back {
+    font-size:12px; color:#6b4423; cursor:pointer; background:none;
+    border:none; font-family:inherit; padding:4px 0;
+  }
+  .eye-btn {
+    width:34px; height:34px; border-radius:50%; border:1px solid #a8322d;
+    background:transparent; color:#a8322d; cursor:pointer; padding:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .eye-btn.active { background:#a8322d; color:#f0e2c0; }
+  .eye-btn svg { width:18px; height:18px; }
+
+  /* 可拖动装饰的删除钮 */
+  .env-drag-wrap { position:absolute; }
+  .env-drag-wrap > img, .env-drag-wrap > .seal { pointer-events:none; }
+  .placed-x {
+    position:absolute; top:-9px; right:-9px; width:20px; height:20px; border-radius:50%;
+    background:#a8322d; color:#f0e2c0; font-size:13px; line-height:20px; text-align:center;
+    cursor:pointer; font-family:sans-serif; z-index:30; box-shadow:0 1px 4px rgba(0,0,0,.3);
+  }
+  .env-cn-box .hufeng-img {
+    width:118px; display:block; mix-blend-mode:multiply;
+    border:1px solid rgba(107,68,35,.4);
+    box-shadow:0 4px 12px rgba(60,40,20,.28);
+    background:#f3e9cf; border-radius:2px;
+  }
+  .undo-btn {
+    width:100%; margin:2px 0 10px; padding:8px; font-size:12px; letter-spacing:2px;
+    background:transparent; border:1px dashed #a8322d; color:#a8322d;
+    border-radius:4px; cursor:pointer; font-family:inherit;
+  }
+  .decor-item { position:relative; }
+  .item-info {
+    position:absolute; top:2px; right:4px; z-index:2;
+    width:19px; height:19px; line-height:19px; text-align:center;
+    border-radius:50%; background:rgba(168,50,45,.88); color:#f6ead0;
+    font-size:12px; font-family:Georgia,serif; font-style:italic; cursor:pointer;
+    box-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+
+  /* 印章介绍弹窗 */
+  .seal-intro-box { text-align:center; max-width:340px; }
+  .seal-intro-box img.seal-intro-img {
+    max-width:110px; max-height:150px; width:auto; margin:6px auto 10px;
+    display:block; mix-blend-mode:multiply;
+  }
+  .seal-intro-name { font-size:18px; font-weight:700; letter-spacing:4px; color:#a8322d; }
+  .seal-intro-en {
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:13px; color:#6b4423; margin:4px 0 12px;
+  }
+  .seal-intro-text { font-size:13px; line-height:2; color:#3d2f1f; text-align:left; }
+
   /* 保存进度遮罩 */
   .saving-overlay { position:fixed; inset:0; background:rgba(40,28,15,.8);
     display:none; align-items:center; justify-content:center; z-index:200; }
@@ -600,7 +707,9 @@
 
   <!-- ===== 1. 欢迎 ===== -->
   <section class="view active" id="view-welcome">
-    <div class="welcome-stamp">POST<br>1930s<br>闽侨批局</div>
+    <button class="welcome-stamp" onclick="openSealIntro('piju')" aria-label="批局章介绍">
+      <img src="assets/pm-swatow-t.png" alt="汕头批局章">
+    </button>
     <h1 class="welcome-title">一封侨批</h1>
     <div class="welcome-subtitle-en">A Letter from Across the Sea</div>
     <div class="welcome-divider"></div>
@@ -842,23 +951,56 @@
   <!-- ===== 结果：中文信封 ===== -->
   <section class="view" id="view-result-env-cn">
     <div class="result-header">
-      <div class="result-title">中文信封 · Chinese Envelope</div>
-      <button class="translate-btn" onclick="toggleModal('modalEnvEn')">译 · EN</button>
-    </div>
-    <div class="env-cn-wrap">
-      <div class="env-cn-box" id="envCnBox">
-        <img src="assets/envelope-cn.png" alt="侨批信封">
-        <div class="env-cn-overlay">
-          <div class="env-cn-text env-cn-to" id="resEnvTo">收批人</div>
-          <div class="env-cn-text env-cn-addr" id="resEnvAddr">地址</div>
-          <div class="env-cn-text env-cn-from" id="resEnvFrom">寄批人</div>
-        </div>
-        <div class="decor-layer-env" id="decorLayerEnv"></div>
+      <div class="header-side">
+        <button class="header-back" onclick="envHeaderBack()">← 返回</button>
+      </div>
+      <div class="result-title">中文信封 · Envelope</div>
+      <div class="header-side right">
+        <button class="eye-btn" id="envEyeBtn" onclick="toggleEnvEn()" title="显示 / 隐藏英文地址" aria-label="切换英文">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
       </div>
     </div>
-    <div style="display:flex; gap:10px; margin-top:12px;">
-      <button class="btn ghost" style="margin-top:0; flex:1;" onclick="toggleDecorEnv(true)">装饰 · Decorate</button>
-      <button class="btn" style="margin-top:0; flex:1;" onclick="goResultLetter()">下一步 · Next</button>
+    <div class="env-cn-wrap">
+      <div class="env-flip" id="envFlip">
+        <div class="env-flip-inner">
+          <!-- 正面 -->
+          <div class="env-face env-front">
+            <div class="env-cn-box" id="envCnBox">
+              <img src="assets/envelope-cn.png" alt="侨批信封正面">
+              <div class="env-cn-overlay">
+                <div class="env-cn-text env-cn-to" id="resEnvTo">收批人</div>
+                <div class="env-cn-text env-cn-addr" id="resEnvAddr">地址</div>
+                <div class="env-cn-text env-cn-from" id="resEnvFrom">寄批人</div>
+              </div>
+              <!-- 英文切换层 -->
+              <div class="env-en-overlay" id="envEnOverlay">
+                <div class="en-from" id="envEnFromOverlay"></div>
+                <div class="en-to" id="envEnToOverlay"></div>
+                <div class="en-tag">ENGLISH ADDRESS</div>
+              </div>
+              <!-- 固定如意章 -->
+              <img class="fixed-seal fixed-ruyi" src="assets/ruyi-seal-t.png"
+                   onclick="openSealIntro('ruyi')" alt="如意章" title="如意章">
+              <div class="decor-layer-env" id="decorLayerEnv"></div>
+            </div>
+          </div>
+          <!-- 背面 -->
+          <div class="env-face env-back">
+            <img class="back-bg" src="assets/qiaopi-back.jpg" alt="侨批信封背面">
+            <img class="fixed-seal fixed-piju-back" src="assets/pm-swatow-t.png"
+                 onclick="openSealIntro('piju')" alt="批局章" title="批局章">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn ghost" style="margin-top:0; flex:1; padding:12px 4px; font-size:13px;" onclick="flipEnv()">翻面</button>
+      <button class="btn ghost" style="margin-top:0; flex:1; padding:12px 4px; font-size:13px;" onclick="toggleDecorEnv(true)">装饰</button>
+      <button class="btn" style="margin-top:0; flex:1.3; padding:12px 4px; font-size:13px;" onclick="goResultLetter()">查看信件 →</button>
     </div>
 
     <!-- 信封装饰面板 -->
@@ -868,9 +1010,11 @@
         <span class="panel-close" onclick="toggleDecorEnv(false)">×</span>
       </div>
       <div style="font-size:11px; color:#6b4423; margin-bottom:8px; line-height:1.6;">
-        点击邮戳或印章，即添加到信封中央，再按住可拖动位置。<br>
-        Tap a postmark or seal to add it at the center, then drag to move.
+        点击素材添加到信封，按住可拖动；点右上角 × 删除，或用“撤回”撤销上一枚。
       </div>
+      <div class="group-label">· 护 封 · Sealing Painting ·</div>
+      <div class="decor-items" id="hufengItemsEnv"></div>
+      <button class="undo-btn" onclick="undoEnvItem()">↩ 撤回上一枚装饰</button>
       <div class="group-label">· 邮 戳 · Postmarks ·</div>
       <div class="decor-items" id="postmarkItemsEnv"></div>
       <div class="group-label">· 印 章 · Seals ·</div>
@@ -933,6 +1077,17 @@
       <button class="modal-close" onclick="toggleModal('modalLetterEn')">×</button>
       <div class="modal-title">英文原信 · English Original</div>
       <div class="modal-letter" id="modalLetterEnContent"></div>
+    </div>
+  </div>
+
+  <!-- ===== 模态框：印章介绍 ===== -->
+  <div class="modal-overlay" id="modalSealIntro" onclick="if(event.target===this)toggleModal('modalSealIntro')">
+    <div class="modal-box seal-intro-box">
+      <button class="modal-close" onclick="toggleModal('modalSealIntro')">×</button>
+      <img class="seal-intro-img" id="sealIntroImg" src="" alt="">
+      <div class="seal-intro-name" id="sealIntroName"></div>
+      <div class="seal-intro-en" id="sealIntroEn"></div>
+      <div class="seal-intro-text" id="sealIntroText"></div>
     </div>
   </div>
 
@@ -1029,6 +1184,7 @@
       const cn = extractSection(raw, "中文翻译");
       const classical = extractSection(raw, "文白结合");
       state.writeResult = { cn: cn, classical: classical };
+      state.entry = 'write';
       renderResult();
     } catch (err) {
       alert("翻译失败：" + err.message + "\n请检查网络连接后重试。");
@@ -1145,6 +1301,80 @@
 
     // 英文信模态框
     document.getElementById('modalLetterEnContent').textContent = state.en || '';
+
+    // 信封页小眼睛英文覆盖层
+    const enFromOv = document.getElementById('envEnFromOverlay');
+    const enToOv = document.getElementById('envEnToOverlay');
+    if (enFromOv) enFromOv.innerHTML =
+      (state.fromNameEn || state.fromName || '—') + '<br>' +
+      (state.fromPlaceEn || state.fromPlace || '');
+    if (enToOv) enToOv.innerHTML =
+      (state.toNameEn || state.toName || '—') + '<br>' +
+      (state.toPlaceEn || state.toPlace || '');
+
+    // 每次进入重置翻面 / 英文层 / 装饰层
+    const flip = document.getElementById('envFlip');
+    if (flip) flip.classList.remove('flipped');
+    const enOv = document.getElementById('envEnOverlay');
+    if (enOv) enOv.classList.remove('show');
+    const eye = document.getElementById('envEyeBtn');
+    if (eye) eye.classList.remove('active');
+    const decorLayer = document.getElementById('decorLayerEnv');
+    if (decorLayer) decorLayer.innerHTML = '';
+    envHistory = [];
+  }
+
+  // 信封页返回：按进入来源回到对应填写页
+  function envHeaderBack() {
+    if (state.entry === 'scan') go('scan-envelope');
+    else if (state.entry === 'demo') go('welcome');
+    else go('letter-en');
+  }
+
+  // 小眼睛：显示 / 隐藏信封上的英文地址
+  function toggleEnvEn() {
+    const ov = document.getElementById('envEnOverlay');
+    const btn = document.getElementById('envEyeBtn');
+    if (!ov) return;
+    const on = ov.classList.toggle('show');
+    if (btn) btn.classList.toggle('active', on);
+  }
+
+  // 信封正反面 3D 翻面
+  function flipEnv() {
+    const flip = document.getElementById('envFlip');
+    if (flip) flip.classList.toggle('flipped');
+  }
+
+  // 三类印章的文化介绍
+  const SEAL_INFO = {
+    piju: {
+      img: 'assets/pm-swatow-t.png',
+      name: '批局章',
+      en: 'Qiaopi Bureau Postmark · Swatow',
+      text: '批局（侨批局）是近代潮汕、闽南方言区专为海外华侨递送家书与汇款的民间机构，兼有邮政与汇兑双重职能。批局在封上加盖的局名戳记，既是收寄凭证，也代表“银信合一”的信用。“汕頭 SWATOW”为汕头埠邮戳——汕头是潮汕侨批的集散枢纽，一封封侨批由此往来于南洋与故里。'
+    },
+    hufeng: {
+      img: 'assets/hufeng-yulan.jpg',
+      name: '护封章',
+      en: 'Sealing Painting · Hufeng',
+      text: '护封是贴于信封封口或封背中缝的封缄装饰，常绘花卉、吉语并钤印，既防私拆、保家书私密，也寄托平安祝愿。玉兰护封取“玉堂清贵、高洁报春”之意，是侨批封上兼具实用与审美意趣的部分。可在“装饰”中添加到信封，自由拖动摆放。'
+    },
+    ruyi: {
+      img: 'assets/ruyi-seal-t.png',
+      name: '如意章',
+      en: 'Ruyi Auspicious Seal',
+      text: '“如意”是传统吉语闲章，印文取“万事如意、平安顺遂”之意，常钤于信封姓名、地址之侧。侨批承载着游子对家人的牵挂，一枚如意小印，既是装饰，也是“家书抵万金”的祈愿。'
+    }
+  };
+  function openSealIntro(key) {
+    const d = SEAL_INFO[key];
+    if (!d) return;
+    document.getElementById('sealIntroImg').src = d.img;
+    document.getElementById('sealIntroName').textContent = d.name;
+    document.getElementById('sealIntroEn').textContent = d.en;
+    document.getElementById('sealIntroText').textContent = d.text;
+    toggleModal('modalSealIntro');
   }
 
   function goResultLetter() {
@@ -1186,7 +1416,26 @@
     document.getElementById('decorPanelEnv').classList.toggle('active', show);
   }
 
+  const HUFENG_ITEMS = [
+    { src: "assets/hufeng-yulan.jpg", label: "玉兰护封" }
+  ];
+
   function buildDecorItemsEnv() {
+    const hfBox = document.getElementById('hufengItemsEnv');
+    if (hfBox) {
+      hfBox.innerHTML = '';
+      HUFENG_ITEMS.forEach(h => {
+        const div = document.createElement('div');
+        div.className = 'decor-item';
+        div.innerHTML = '<img src="' + h.src + '" class="pm-thumb" style="object-fit:cover;object-position:center top;"><span class="item-info" title="护封章介绍">i</span><div class="hint">' + h.label + '</div>';
+        div.addEventListener('click', () => addToEnv(h, 'hufeng'));
+        div.querySelector('.item-info').addEventListener('click', e => {
+          e.stopPropagation();
+          openSealIntro('hufeng');
+        });
+        hfBox.appendChild(div);
+      });
+    }
     const pmBox = document.getElementById('postmarkItemsEnv');
     pmBox.innerHTML = '';
     POSTMARKS.forEach(p => {
@@ -1248,30 +1497,79 @@
     return beginDrag;
   }
 
-  // 点击装饰：在信封中央生成，随后按住可拖动
+  // 信封上已添加的可拖动装饰（用于撤回）
+  let envHistory = [];
+
+  // 点击装饰：在信封中央生成，按住可拖动，右上角 × 可删除
   function addToEnv(item, kind) {
     const layer = document.getElementById('decorLayerEnv');
-    let el, offX;
-    if (kind === 'image') {
-      el = document.createElement('img');
-      el.src = item.src;
-      el.style.width = '70px'; el.style.height = 'auto';
-      offX = 35;
+    const wrap = document.createElement('div');
+    wrap.className = 'env-drag-wrap';
+
+    if (kind === 'hufeng') {
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.className = 'hufeng-img';
+      img.draggable = false;
+      wrap.appendChild(img);
+    } else if (kind === 'image') {
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.style.width = '70px'; img.style.height = 'auto';
+      img.draggable = false;
+      wrap.appendChild(img);
     } else {
-      el = document.createElement('div');
-      el.className = 'seal ' + item.cls;
-      el.textContent = item.text;
-      el.style.fontSize = '14px';
-      el.style.width = '50px'; el.style.height = '50px';
-      offX = 25;
+      const seal = document.createElement('div');
+      seal.className = 'seal ' + item.cls;
+      seal.textContent = item.text;
+      seal.style.fontSize = '14px';
+      seal.style.width = '50px'; seal.style.height = '50px';
+      wrap.appendChild(seal);
     }
-    el.style.zIndex = '10';
-    el.style.cursor = 'grab';
-    el.style.userSelect = 'none';
-    const cx = layer.clientWidth/2 - offX, cy = layer.clientHeight/2 - offX;
-    makeDraggable(el, layer, cx, cy, offX, offX);
+
+    // 删除钮：阻止冒泡，避免触发拖拽
+    const xbtn = document.createElement('div');
+    xbtn.className = 'placed-x';
+    xbtn.textContent = '×';
+    xbtn.addEventListener('pointerdown', e => e.stopPropagation());
+    xbtn.addEventListener('click', e => {
+      e.stopPropagation();
+      removeEnvItem(wrap);
+    });
+    wrap.appendChild(xbtn);
+
+    wrap.style.zIndex = '10';
+    wrap.style.cursor = 'grab';
+    wrap.style.userSelect = 'none';
+
+    // 先入文档以测得真实尺寸，再居中并接管拖拽
+    layer.appendChild(wrap);
+    const ww = wrap.offsetWidth || 70;
+    const hh = wrap.offsetHeight || 70;
+    const cx = layer.clientWidth / 2 - ww / 2;
+    const cy = layer.clientHeight / 2 - hh / 2;
+    makeDraggable(wrap, layer, cx, cy, ww / 2, hh / 2);
+
+    envHistory.push(wrap);
     toggleDecorEnv(false);
-    toast('已添加 · 按住可拖动');
+    toast(kind === 'hufeng' ? '护封已添加 · 可拖动，点 × 删除' : '已添加 · 按住可拖动，点 × 删除');
+  }
+
+  function removeEnvItem(el) {
+    if (!el) return;
+    el.remove();
+    envHistory = envHistory.filter(n => n !== el);
+  }
+
+  // 撤回上一枚添加的装饰
+  function undoEnvItem() {
+    const el = envHistory.pop();
+    if (el) {
+      el.remove();
+      toast('已撤回上一枚');
+    } else {
+      toast('暂无可撤回的装饰');
+    }
   }
 
   function toggleDecor2(show) {
@@ -1418,8 +1716,24 @@
     const wait = ms => new Promise(r => setTimeout(r, ms));
     // 1. 中文信封（含装饰，竖排文字）
     onProgress && onProgress(1, '中文信封 Chinese Envelope');
-    const c1 = await captureView(document.getElementById('view-result-env-cn'),
-      document.getElementById('envCnBox'), null, ['.env-cn-text']);
+    const envFlipEl = document.getElementById('envFlip');
+    const envEnOv = document.getElementById('envEnOverlay');
+    const wasFlipped = envFlipEl && envFlipEl.classList.contains('flipped');
+    const wasEnOverlay = envEnOv && envEnOv.classList.contains('show');
+    const xBtns = document.querySelectorAll('#envCnBox .placed-x');
+    if (envFlipEl) envFlipEl.classList.remove('flipped');
+    if (envEnOv) envEnOv.classList.remove('show');
+    xBtns.forEach(x => { x.style.display = 'none'; });
+    await wait(160);
+    let c1;
+    try {
+      c1 = await captureView(document.getElementById('view-result-env-cn'),
+        document.getElementById('envCnBox'), null, ['.env-cn-text']);
+    } finally {
+      xBtns.forEach(x => { x.style.display = ''; });
+      if (wasFlipped && envFlipEl) envFlipEl.classList.add('flipped');
+      if (wasEnOverlay && envEnOv) envEnOv.classList.add('show');
+    }
     await wait(150);
     // 2. 英文信封（横排）
     onProgress && onProgress(2, '英文信封 English Envelope');
@@ -1705,6 +2019,7 @@ Yafu`;
 儿 亚福 叩上`
     };
     state.writeResult = state.scanResult;
+    state.entry = 'demo';
 
     renderResultEnvelope();
     go('result-env-cn');
@@ -1765,6 +2080,7 @@ Yafu`;
 
     if (state.scanStatus === "done") {
       renderScanResult();
+      state.entry = 'scan';
       renderResultEnvelope();
       go("result-env-cn");
     } else if (state.scanStatus === "error") {
@@ -1780,6 +2096,7 @@ Yafu`;
   function waitForScan() {
     if (state.scanStatus === "done") {
       renderScanResult();
+      state.entry = 'scan';
       renderResultEnvelope();
       go("result-env-cn");
     } else if (state.scanStatus === "error") {
