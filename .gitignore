@@ -13,3 +13,6 @@ Thumbs.db
 # 印章抠图中间备份（体积大，不随站点发布）
 assets/ppt/seals/before_trim/
 assets/ppt/seals/src_*.png
+
+# 已转 JPG 的大体积 PNG 原图（保留本地磁盘，不再随站点发布）
+assets/ppt/blank-env-cn.png
