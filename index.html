@@ -1155,7 +1155,7 @@
           <!-- 正面：玉兰空白底 + 三栏收寄件信息 + 固定如意章 -->
           <div class="env-face env-front">
             <div class="env-cn-box" id="envCnBox">
-              <img class="env-cn-bg" id="envCnBg" src="assets/ppt/blank-env-cn.png" alt="中文信封正面 Chinese envelope front">
+              <img class="env-cn-bg" id="envCnBg" src="assets/ppt/blank-env-cn.jpg" alt="中文信封正面 Chinese envelope front">
               <div class="env-cn-overlay">
                 <div class="env-cn-text" id="resEnvTo">收批人</div>
                 <div class="env-cn-text" id="resEnvAddr"></div>
@@ -1644,7 +1644,7 @@
     if (d2) d2.innerHTML = '';
     envHistory = [];
     ruyiSel = 0; pijuSel = 0;
-    const bg0 = document.getElementById('envCnBg'); if (bg0) bg0.src = 'assets/ppt/blank-env-cn.png';
+    const bg0 = document.getElementById('envCnBg'); if (bg0) bg0.src = 'assets/ppt/blank-env-cn.jpg';
     const rm0 = document.getElementById('ruyiMask'); if (rm0) rm0.style.display = 'none';
     const r = document.getElementById('fixedRuyiDiy');
     if (r) { r.src = RUYI_SEALS[0].src; r.style.display = 'none'; }
@@ -1783,7 +1783,7 @@
     // 净底方案：原章用自带章的原图；其余印章切到已擦除原章的净底图，再叠加透明章
     if (mask) mask.style.display = 'none';
     if (i === 0) {
-      if (bg) bg.src = 'assets/ppt/blank-env-cn.png';
+      if (bg) bg.src = 'assets/ppt/blank-env-cn.jpg';
       if (seal) { seal.style.display = 'none'; seal.src = RUYI_SEALS[0].src; }
     } else {
       if (bg) bg.src = 'assets/ppt/blank-env-cn-clean.jpg';
