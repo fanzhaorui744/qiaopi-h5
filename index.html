@@ -893,7 +893,7 @@
 
   <!-- ===== 1. 欢迎 ===== -->
   <section class="view active" id="view-welcome">
-    <button class="welcome-stamp" onclick="openSealIntro('piju')" aria-label="批局章介绍">
+    <button class="welcome-stamp" onclick="openSealIntro('coverPiju')" aria-label="汕头批局戳介绍">
       <img src="assets/pm-swatow-t.png" alt="汕头批局章">
     </button>
     <h1 class="welcome-title">侨批体验</h1>
@@ -1698,6 +1698,13 @@
       en: 'Remittance Bureau Seal',
       enText: 'Stamped at the center of the back to identify the remittance bureau involved in handling the qiaopi.',
       cnText: '批局章：在背面中央加盖，以标明处理钱票的汇兑机构。'
+    },
+    coverPiju: {
+      img: 'assets/pm-swatow-t.png',
+      name: '汕头批局戳（SWATOW）',
+      en: 'Swatow Remittance Bureau Mark',
+      enText: 'A circular bureau postmark reading “Swatow” (Shantou), marking the remittance bureau that handled and forwarded this qiaopi together with its silver remittance.',
+      cnText: '汕头批局戳：圆形邮戳式批局章，印有“汕頭 SWATOW”字样，是经办并转送这封侨批与汇款的批局标识。批局是清末民初兼营家书递送与银钱汇兑的民间机构。'
     },
     hufeng: {
       img: 'assets/ppt/seals/hufeng-4.png',
@@ -2948,47 +2955,56 @@
     }
   }
 
-  // 后台完整工作流：OCR + 翻译 + 文白结合（一次调用）
+  // 状态条小工具：work / ok / err 三态
+  function setScanBar(kind, html) {
+    const bar = document.getElementById("scanStatusBar");
+    if (!bar) return;
+    if (kind === "work") { bar.style.background = "#fff8e1"; bar.style.borderColor = "#e0c36d"; }
+    else if (kind === "ok") { bar.style.background = "#e8f5e9"; bar.style.borderColor = "#a5d6a7"; }
+    else if (kind === "err") { bar.style.background = "#ffebee"; bar.style.borderColor = "#ef9a9a"; }
+    bar.innerHTML = html;
+  }
+
+  // 后台完整工作流（两步）：① GPT-6.2-sol 视觉 OCR 逐行识别原文 → ② DeepSeek 中文翻译 + 文白结合家书
   async function runScanPipeline() {
     try {
-      const fullPrompt = "请识别这张图片中的英文文字，然后完成以下三步，严格按格式输出，不要加任何其他解释：\n\n【英文原文】\n（识别到的英文原文，逐行保留）\n\n【中文翻译】\n（通顺的中文翻译）\n\n【文白结合】\n（仿清末民初侨批风格的文白夹杂家书，称谓用'母亲大人膝下'或'父亲大人膝下'，语气恭敬恳切，保留原文意思）";
-
-      const raw = await callModel([
+      // —— 第 1 步：GPT 视觉 OCR，只负责转录图片原文 ——
+      setScanBar("work", '<span style="color:#8a6d1f;">⏳</span><span style="color:#8a6d1f;">正在识别图片文字 · OCR by GPT…</span>');
+      const ocrPrompt = "请逐行识别并转录这张侨批/家书图片中的全部文字（以英文为主；若含中文、手写或印章也照实转录），尽量保留原始换行与段落，只输出识别到的原文，不要翻译、不要解释、不要加 Markdown 代码块。";
+      const ocrRaw = await callModel([
         { role: "user", content: [
-          { type: "text", text: fullPrompt },
+          { type: "text", text: ocrPrompt },
           { type: "image_url", image_url: { url: scanImageB64 } }
         ]}
       ], OCR_CONFIG);
+      const ocrText = (ocrRaw || "").trim();
+      if (!ocrText) throw new Error("OCR empty response");
+
+      // —— 第 2 步：DeepSeek 负责中文翻译与文白结合家书 ——
+      setScanBar("work", '<span style="color:#8a6d1f;">📝</span><span style="color:#8a6d1f;">识别完成，DeepSeek 正在翻译并撰写家书 · Translating…</span>');
+      const trPrompt = "下面是通过 OCR 从一张清末民初侨批/家书图片识别出的文字（可能有少量识别错误，且中英混杂）。请在理解原意后完成两部分，严格使用给定标题、不要额外解释：\n\n【中文翻译】\n（若原文为英文或其他外文，给出通顺的中文翻译；若本身是中文/文言手写，则整理为通顺简体中文，并保留全部关键信息，如汇款金额、家人安排、平安问候等）\n\n【文白结合】\n（仿清末民初侨批风格，改写为文白夹杂、恭敬恳切的家书；按内容选用“母亲大人膝下”或“父亲大人膝下”等称谓，保留原文的汇款、嘱托与思念之意）\n\nOCR 原文如下：\n\"\"\"\n" + ocrText + "\n\"\"\"";
+      const trRaw = await callModel([{ role: "user", content: trPrompt }], TRANSLATE_CONFIG);
 
       function extractSection(text, marker) {
         const re = new RegExp("【" + marker + "】([\\s\\S]*?)(?=【|$)");
         const m = text.match(re);
         return m ? m[1].trim() : "";
       }
-      const en = extractSection(raw, "英文原文") || raw;
-      const cn = extractSection(raw, "中文翻译");
-      const classical = extractSection(raw, "文白结合");
+      let cn = extractSection(trRaw, "中文翻译");
+      let classical = extractSection(trRaw, "文白结合");
+      // 兜底：模型未按标题输出时尽量保留可用内容，避免空白页
+      if (!cn && !classical) cn = (trRaw || "").trim();
+      if (!classical) classical = cn;
+      if (!cn) cn = classical;
 
-      state.scanResult = { en: en, cn: cn, classical: classical };
+      state.scanResult = { en: ocrText, cn: cn, classical: classical };
       state.scanStatus = "done";
 
-      // 更新状态条
-      const bar = document.getElementById("scanStatusBar");
-      const txt = document.getElementById("scanStatusText");
-      if (bar && txt) {
-        bar.style.background = "#e8f5e9";
-        bar.style.borderColor = "#a5d6a7";
-        bar.innerHTML = '<span style="color:#2b7a57; font-weight:700;">✓</span><span style="color:#2b7a57;">家书翻译完成 · Translation ready</span>';
-      }
+      setScanBar("ok", '<span style="color:#2b7a57; font-weight:700;">✓</span><span style="color:#2b7a57;">OCR 与翻译完成 · GPT OCR → DeepSeek ready</span>');
     } catch (err) {
       state.scanStatus = "error";
       state.scanError = err.message;
-      const bar = document.getElementById("scanStatusBar");
-      if (bar) {
-        bar.style.background = "#ffebee";
-        bar.style.borderColor = "#ef9a9a";
-        bar.innerHTML = '<span style="color:#c62828;">✗</span><span style="color:#c62828;">翻译失败 Translation failed：' + err.message + ' · 请重试</span>';
-      }
+      setScanBar("err", '<span style="color:#c62828;">✗</span><span style="color:#c62828;">识别/翻译失败 Failed：' + err.message + ' · 请重试</span>');
     }
   }
 
