@@ -9,3 +9,7 @@ _assets_orig/
 # 系统
 Thumbs.db
 .DS_Store
+
+# 印章抠图中间备份（体积大，不随站点发布）
+assets/ppt/seals/before_trim/
+assets/ppt/seals/src_*.png
