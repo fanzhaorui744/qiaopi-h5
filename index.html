@@ -46,7 +46,7 @@
     display:block; width:100%; padding:16px;
     background:#6b4423; color:#f0e2c0;
     border:none; border-radius:2px;
-    font-family:inherit; font-size:15px; letter-spacing:4px;
+    font-family:inherit; font-size:15px; letter-spacing:1.5px;
     cursor:pointer; transition: all .2s;
     margin-top:auto;
     box-shadow: 0 4px 0 #4a2e16;
@@ -65,10 +65,15 @@
   .page-head { margin-bottom:20px; }
   .page-step {
     font-family:'Cormorant Garamond', serif; font-size:12px;
-    letter-spacing:3px; color:#a8322d; text-transform:uppercase; margin-bottom:6px;
+    letter-spacing:1.5px; color:#a8322d; text-transform:uppercase; margin-bottom:6px;
   }
-  .page-title { font-size:24px; font-weight:700; letter-spacing:3px; }
-  .page-hint { font-size:12px; color:#6b4423; margin-top:6px; line-height:1.7; }
+  .page-title { font-size:24px; font-weight:700; letter-spacing:2px; }
+  .page-hint { font-size:12.5px; color:#6b4423; margin-top:6px; line-height:1.75; }
+  .page-hint-em, .page-hint em.page-hint-en { font-family:'Cormorant Garamond',serif; font-style:italic; }
+  /* PPT(1) P26：拍照初始页删掉大标题后，说明文字整体加大 */
+  .scan-head { margin-bottom:14px; }
+  .scan-hint { font-size:14.5px; line-height:1.85; }
+  .scan-hint em { font-size:14.5px; }
 
   /* ============ 欢迎页 ============ */
   #view-welcome { align-items:center; justify-content:center; text-align:center; }
@@ -399,10 +404,10 @@
     width:80px; height:80px; border:2px dashed #6b4423; border-radius:12px;
     display:flex; align-items:center; justify-content:center; font-size:36px; color:#6b4423;
   }
-  .scan-upload .hint-text { font-size:14px; color:#3d2f1f; line-height:1.8; }
-  .scan-upload .hint-en { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:12px; color:#6b4423; }
+  .scan-upload .hint-text { font-size:17px; color:#3d2f1f; line-height:1.8; font-weight:700; }
+  .scan-upload .hint-en { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:14px; color:#6b4423; font-weight:400; }
   .scan-btns { display:flex; gap:12px; width:100%; margin-top:8px; }
-  .scan-btns .btn { margin-top:0; flex:1; padding:14px; font-size:14px; letter-spacing:2px; }
+  .scan-btns .btn { margin-top:0; flex:1; padding:14px; font-size:14px; letter-spacing:1px; }
   .scan-preview {
     flex:1; display:flex; flex-direction:column; gap:12px;
   }
@@ -442,12 +447,12 @@
     padding:10px 4px 14px;
   }
   .result-title {
-    font-size:13px; letter-spacing:3px; color:#6b4423;
+    font-size:13px; letter-spacing:1.5px; color:#6b4423;
     font-family:'Cormorant Garamond',serif;
   }
   .translate-btn {
     background:#a8322d; color:#f0e2c0; border:none; border-radius:4px;
-    padding:6px 14px; font-size:12px; letter-spacing:2px; cursor:pointer;
+    padding:6px 14px; font-size:12px; letter-spacing:1px; cursor:pointer;
     font-family:inherit;
   }
   .translate-btn:hover { background:#8b2a25; }
@@ -554,6 +559,8 @@
   .env-drag-wrap { position:absolute; }
   .env-drag-wrap > img, .env-drag-wrap > .seal { pointer-events:none; }
   .placed-x {
+    /* PPT(1) P19：去掉已盖到信封上的印章左上角红色圆形 ×；删除统一改为长按拖到垃圾箱 */
+    display:none !important;
     position:absolute; top:-9px; right:-9px; width:20px; height:20px; border-radius:50%;
     background:#a8322d; color:#f0e2c0; font-size:13px; line-height:20px; text-align:center;
     cursor:pointer; font-family:sans-serif; z-index:30; box-shadow:0 1px 4px rgba(0,0,0,.3);
@@ -667,7 +674,7 @@
     cursor:pointer; background:none; border:none; line-height:1;
   }
   .modal-title {
-    font-size:14px; letter-spacing:3px; color:#a8322d; text-align:center;
+    font-size:14px; letter-spacing:1.5px; color:#a8322d; text-align:center;
     margin-bottom:16px; font-family:'Cormorant Garamond',serif;
   }
   .modal-envelope {
@@ -688,17 +695,22 @@
     padding:8px 0; overflow-y:auto;
   }
   .letter-cn-paper {
-    position:relative; background:#faf3dd;
-    border:1px solid #c9b280; padding:20px 16px;
+    position:relative; background-color:#faf3dd;
+    /* PPT(1) P22：带淡红竖线的传统信笺（无预设文字） */
+    background-image: repeating-linear-gradient(to right,
+      transparent 0, transparent 29px,
+      rgba(168,50,45,0.16) 29px, rgba(168,50,45,0.16) 30px);
+    border:1px solid #c9b280; padding:22px 18px;
   }
   .letter-cn-content {
     writing-mode:vertical-rl; text-orientation:upright;
-    font-family:'KaiTi','STKaiti','楷体',serif; font-size:16px;
-    line-height:2; color:#2a1a0a;
+    font-family:var(--xk); font-size:18px;
+    line-height:1.95; color:#2a1a0a; letter-spacing:1px;
+    position:relative; z-index:1;
   }
-  .letter-cn-content .lt-title {
-    font-size:20px; font-weight:700; color:#a8322d; margin-left:12px;
-  }
+  /* 称呼 / 正文 / 落款分段：vertical-rl 下每个 <p> 独立成段、另起一竖列，全部从列顶顶格、不缩进 */
+  .letter-cn-content .cn-p { margin:0; padding:0; text-indent:0; }
+  .letter-cn-content .cn-p + .cn-p { margin-right:14px; }
 
   /* ==================== v2 改版（2026-12 PPT 13 页） ==================== */
   :root{
@@ -734,17 +746,17 @@
   #resEnvTo{
     left:25%; right:auto; top:3.5%; width:30%; height:93%;
     writing-mode:vertical-rl; text-orientation:upright;
-    font-size:42px; font-weight:700; letter-spacing:9px; line-height:1.06;
+    font-size:56px; font-weight:700; letter-spacing:6px; line-height:1.08;
   }
   #resEnvAddr{
     right:15.5%; left:auto; top:28%; width:auto; max-width:32%; height:68%;
     writing-mode:vertical-rl; text-orientation:upright;
-    font-size:13.5px; letter-spacing:3px; line-height:1.25;
+    font-size:19px; font-weight:700; letter-spacing:2px; line-height:1.22;
   }
   #resEnvFrom{
     left:2%; right:auto; top:4%; width:15%; height:92%;
     writing-mode:vertical-rl; text-orientation:upright;
-    font-size:13.5px; letter-spacing:3px; line-height:1.25;
+    font-size:18px; font-weight:700; letter-spacing:2px; line-height:1.22;
   }
   /* 换用其他如意章时，盖住底图自带原章的纸色羽化衬底（位置对齐原椭圆章） */
   #ruyiMask{
@@ -839,6 +851,53 @@
     cursor:pointer; font-family:inherit;
   }
 
+  /* ===== PPT(1) P18：四行小贴士上移 / 红圈 i / 拖拽垃圾箱 ===== */
+  .dock-tip-top{
+    margin-bottom:11px; font-size:11.5px; line-height:1.9; color:#5f4525;
+    background:#f6ecd2; border-left:3px solid #a8322d; padding:8px 11px; border-radius:0 6px 6px 0;
+  }
+  .dock-tip-top .dt-en{
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    color:#8a6a3e; font-size:12px; line-height:1.7;
+  }
+  .dock-i{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:15px; height:15px; border-radius:50%; background:#a8322d; color:#f6ead0;
+    font-size:10px; font-family:Georgia,serif; font-style:italic; line-height:1;
+    margin:0 1px; vertical-align:-1px; flex:0 0 auto;
+  }
+  .dock-gtitle{ letter-spacing:1px; }
+  .dock-gtitle .g-action{ letter-spacing:.3px; }
+  .dock-gtitle .g-drag{ color:#a8322d; }
+  /* 长按拖拽印章时浮现的垃圾箱（fixed 居中底部，兼容鼠标与触摸） */
+  .seal-trash{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%, 16px);
+    display:none; align-items:center; gap:9px; z-index:120;
+    background:rgba(61,47,31,.95); color:#f3e6c6;
+    border:1.5px dashed #d8b878; border-radius:44px;
+    padding:11px 22px; box-shadow:0 10px 30px rgba(0,0,0,.35);
+    opacity:0; transition:opacity .18s ease, transform .18s ease, background .15s ease, border-color .15s ease;
+    pointer-events:none; max-width:90vw;
+  }
+  .seal-trash.show{ display:flex; opacity:1; transform:translate(-50%,0); }
+  .seal-trash.hot{
+    background:#a8322d; border-color:#f6ead0;
+    transform:translate(-50%,0) scale(1.07);
+  }
+  .seal-trash .trash-ico{ flex:0 0 auto; width:22px; height:22px; display:block; }
+  .seal-trash .trash-txt{ display:flex; flex-direction:column; align-items:flex-start; gap:1px; line-height:1.25; }
+  .seal-trash .trash-cn{ font-size:13.5px; font-weight:700; letter-spacing:1px; white-space:nowrap; }
+  .seal-trash .trash-en{
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:11.5px; opacity:.92; white-space:nowrap;
+  }
+  /* 底部“盖章”按钮点击后，聚焦高亮印章坞 */
+  .seal-dock.flash{ animation:dockFlash 1.5s ease; }
+  @keyframes dockFlash{
+    0%,100%{ box-shadow:0 4px 14px rgba(107,68,35,.10); border-color:#c9b280; }
+    22%,62%{ box-shadow:0 0 0 3px rgba(168,50,45,.32), 0 8px 24px rgba(168,50,45,.22); border-color:#a8322d; }
+  }
+
   /* ===== demo 文物信封 + 英文部位标注 ===== */
   #view-demo-env .demo-flip{ perspective:1500px; width:min(72vw,318px); margin:2px auto 0; }
   #demoFlip .env-cn-box{ width:100%; max-height:none; }
@@ -867,9 +926,9 @@
   /* ===== 全览拼版页 ===== */
   .ov-stage{ flex:1; overflow-y:auto; display:flex; flex-direction:column; align-items:center; gap:10px; padding:6px 2px; }
   #ovPreview{ width:100%; max-width:430px; border:1px solid #c9b280; border-radius:8px; background:#fff; box-shadow:0 8px 24px rgba(80,55,25,.25); }
-  .ov-pagetag{ font-size:12px; letter-spacing:2px; color:#a8322d; text-align:center; }
+  .ov-pagetag{ font-size:12px; letter-spacing:1px; color:#a8322d; text-align:center; }
   .ov-btn-row{ display:flex; gap:10px; margin-top:12px; }
-  .ov-btn-row .btn{ margin-top:0; padding:13px 8px; font-size:13px; letter-spacing:2px; }
+  .ov-btn-row .btn{ margin-top:0; padding:13px 8px; font-size:13px; letter-spacing:1px; }
 
   /* ===== 航空英文信封（image2）模态框坐标 ===== */
   #modalEnvEn .modal-box{ max-width:580px; padding:14px; }
@@ -949,12 +1008,11 @@
     <div class="back-link" onclick="go('envelope-en')">← 返回 · Back</div>
     <div class="page-head">
       <div class="page-step">Step 02 · 写信 / Write</div>
-      <div class="page-title">Write Home</div>
-      <div class="page-hint">用英文写下你想告诉家人的话。<br>Write your message to your family in English.</div>
+      <div class="page-title">Write A Family Letter</div>
+      <div class="page-hint">尺书传情，千里同心<br><em class="page-hint-en">Letters sent home with love，bonds maintained across miles.</em></div>
     </div>
     <div class="letter-paper">
-      <div class="letter-greeting">Dear my family,</div>
-      <textarea class="letter-input" id="enLetter" placeholder="I have arrived safely in the south... It has been a hard year, but I will send money home soon. Tell mother I miss her cooking..." oninput="updateCount()"></textarea>
+      <textarea class="letter-input" id="enLetter" placeholder="Write your letter in English — start with “Dear …,” and finish with your sign-off." oninput="updateCount()"></textarea>
     </div>
     <div class="char-count"><span id="charCount">0</span> words</div>
     <button class="btn" onclick="finishWrite()">Finish · 完成并翻译</button>
@@ -977,10 +1035,8 @@
   <!-- ===== 拍照识别：上传 ===== -->
   <section class="view" id="view-scan">
     <div class="back-link" onclick="go('welcome')">← 返回 · Back</div>
-    <div class="page-head">
-      <div class="page-step">Scan · 拍照识别</div>
-      <div class="page-title">识别家书 · OCR</div>
-      <div class="page-hint">拍摄或上传一封英文家书，系统将自动识别并翻译，你可以同时填写信封信息。<br>Snap or upload an English letter — auto translate while you fill the envelope.</div>
+    <div class="page-head scan-head">
+      <div class="page-hint scan-hint">拍摄或上传一封英文家书，系统将自动识别并翻译，你可以同时填写信封信息。<br>You can snap or upload the photo of your English letter from your mobile album——The system will autotranslate while you fill the envelope.</div>
     </div>
     <div class="scan-upload" id="scanUpload">
       <div class="icon-box">
@@ -1179,36 +1235,45 @@
       </div>
     </div>
     <div style="display:flex; gap:8px; margin-top:10px;">
-      <button class="btn ghost" style="margin-top:0; flex:1; padding:11px 4px; font-size:13px;" onclick="goResultLetter()">← 信件 Letter</button>
+      <button class="btn ghost" style="margin-top:0; flex:1; padding:11px 4px; font-size:13px;" onclick="focusSealDock()">盖章 · Affix the seal</button>
       <button class="btn ghost" style="margin-top:0; flex:1; padding:11px 4px; font-size:13px;" onclick="flipEnv()">翻面 Flip</button>
       <button class="btn" style="margin-top:0; flex:1.3; padding:11px 4px; font-size:13px;" onclick="goOverview()">全览 · 保存 Save →</button>
     </div>
 
-    <!-- 印章坞：如意(固定正面) / 批局(固定背面中央) / 护封(可拖动) -->
+    <!-- 印章坞（PPT(1) P18 改版）：四行小贴士上移；缩略图不显示名称；删两处固定标注与 Undo；护封可拖动并长按拖垃圾箱删除 -->
     <div class="seal-dock" id="sealDockEnv">
+      <div class="dock-tip dock-tip-top">
+        <div>点击 <span class="dock-i">i</span> 查看印章有关介绍。</div>
+        <div class="dt-en">You can click <span class="dock-i">i</span> to view the introduction of the seal.</div>
+        <div>长按印章拖到垃圾箱</div>
+        <div class="dt-en">You can long-press the seal and drag it to the trash can.</div>
+      </div>
       <div class="dock-group">
         <div class="dock-gtitle" onclick="openSealIntro('ruyi')">
           如意章 <span class="g-en">Auspicious Seal</span><span class="g-info">i</span>
-          <span class="g-action">固定正面 · Front</span>
         </div>
         <div class="dock-items" id="dockRuyi"></div>
       </div>
       <div class="dock-group">
         <div class="dock-gtitle" onclick="openSealIntro('piju')">
           批局章 <span class="g-en">Remittance Bureau Seal</span><span class="g-info">i</span>
-          <span class="g-action">固定背面中央 · Back center</span>
         </div>
         <div class="dock-items" id="dockPiju"></div>
       </div>
       <div class="dock-group">
         <div class="dock-gtitle" onclick="openSealIntro('hufeng')">
           护封章 <span class="g-en">Security Seal</span><span class="g-info">i</span>
-          <span class="g-action">点击添加 · 可拖动 Drag</span>
+          <span class="g-action g-drag">可拖动 · Draggable</span>
         </div>
         <div class="dock-items" id="dockHufeng"></div>
-        <button class="dock-undo" onclick="undoEnvItem()">↩ 撤回上一枚护封 · Undo</button>
       </div>
-      <div class="dock-tip">点击“<b>如意章 / 批局章</b>”等文字处查看介绍；点印章缩略图即可盖到信封固定位置，护封章可拖动到封口或接缝处。<br>Click text such as “<b>Auspicious Seal</b>” to read the introduction; tap a thumbnail to stamp it. Security seals can be dragged to the flap or seams.</div>
+      <div class="seal-trash" id="sealTrash" aria-hidden="true">
+        <svg class="trash-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+        <span class="trash-txt">
+          <span class="trash-cn">拖到垃圾箱删除</span>
+          <span class="trash-en">Drag here to remove</span>
+        </span>
+      </div>
     </div>
   </section>
 
@@ -1217,7 +1282,7 @@
     <div class="result-header">
       <button class="rh-back" onclick="letterHeaderBack()">← 返回<br><span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10px;letter-spacing:1px;">Back</span></button>
       <div class="result-title">中文家书 · Chinese Letter</div>
-      <div class="rh-right"><button class="translate-btn" onclick="toggleModal('modalLetterEn')">EN</button></div>
+      <div class="rh-right"><button class="translate-btn" onclick="openLetterEn()">EN</button></div>
     </div>
     <div class="letter-cn-wrap">
       <div class="letter-cn-paper" id="letterCnPaper">
@@ -1226,27 +1291,10 @@
       </div>
     </div>
     <div style="display:flex; gap:10px; margin-top:12px;">
-      <button class="btn ghost" style="margin-top:0; flex:0 0 36%;" onclick="toggleDecor2(true)">装饰 · Decorate</button>
       <button class="btn" id="toEnvBtn" style="margin-top:0; flex:1;" onclick="goResultEnvelope()">下一步 · 中文信封 Envelope →</button>
     </div>
 
-    <!-- 装饰面板2 -->
-    <div class="decor-panel" id="decorPanel2">
-      <div class="panel-title">
-        <span>装饰这封家书 · Decorate</span>
-        <span class="panel-close" onclick="toggleDecor2(false)">×</span>
-      </div>
-      <div style="font-size:11px; color:#6b4423; margin-bottom:8px; line-height:1.6;">
-        点击印章、贴纸或邮戳，即添加到信纸中央，再按住可拖动位置。<br>
-        Tap a seal, sticker or postmark to add it at the center, then drag to move.
-      </div>
-      <div class="group-label">· 印 章 · Seals ·</div>
-      <div class="decor-items" id="sealItems2"></div>
-      <div class="group-label">· 贴 纸 · Stickers ·</div>
-      <div class="decor-items" id="stickerItems2"></div>
-      <div class="group-label">· 邮 戳 · Postmarks ·</div>
-      <div class="decor-items" id="postmarkItems2"></div>
-    </div>
+    <!-- PPT(1) P14：中文家书“装饰”环节（装饰按钮 + 贴纸/邮戳面板）已移除；#decorLayer2 保留为空层以兼容旧引用 -->
   </section>
 
   <!-- ===== demo：文物中文信封（正反面 + 英文部位注解） ===== -->
@@ -1321,7 +1369,7 @@
       <div class="result-title">全览 · Overview</div>
       <div class="header-side right" style="min-width:60px;"></div>
     </div>
-    <div class="ov-pagetag" id="ovTag">中文全览（竖版）· Chinese Overview</div>
+    <div class="ov-pagetag" id="ovTag">中文版本 · Chinese Version</div>
     <div class="ov-stage">
       <img id="ovPreview" alt="Qiaopi overview">
     </div>
@@ -1329,7 +1377,7 @@
       <button class="btn ghost" onclick="ovFlip()">翻页 · Flip</button>
       <button class="btn" onclick="ovSaveCurrent()">保存这张 · Save</button>
     </div>
-    <button class="btn ghost" style="margin-top:10px;" onclick="ovSaveAll()">保存全部单图（信封 / 信件）· Save individual images</button>
+    <button class="btn ghost" style="margin-top:10px;" onclick="ovSaveAll()">保存全部图片 · Save all the images</button>
     <button class="btn" style="margin-top:10px;" onclick="resetAll()">再写一封 · Write Another</button>
   </section>
 
@@ -1447,7 +1495,8 @@
     if (!state.en) { toast('请先写下几句心里话 · Please write a few lines first'); return; }
     go('loading');
     try {
-      const fullPrompt = "以下是一封英文家书的原文，请完成以下两步，严格按格式输出，不要加任何其他解释：\n\n【中文翻译】\n（通顺的中文翻译）\n\n【文白结合】\n（仿清末民初侨批风格的文白夹杂家书，称谓用'母亲大人膝下'或'父亲大人膝下'，语气恭敬恳切，保留原文意思）\n\n英文原文如下：\n" + state.en;
+      const relHint = state.toName ? ("收件人姓名/关系参考：" + state.toName + "。") : "";
+      const fullPrompt = "以下是一封英文家书的原文。" + relHint + "请完成以下两步，严格使用给定标题、不要加任何其他解释：\n\n【中文翻译】\n（通顺的中文翻译，保留开头的称呼 Dear xxx 并准确译出）\n\n【文白结合】\n（仿清末民初侨批风格的文白夹杂家书，语气恭敬恳切，保留原文意思、汇款金额与嘱托。称谓必须依据原文开头的 Dear xxx 以及收件人姓名/关系来判断，不得固定写成母亲：给父亲用“父亲大人膝下”，给母亲用“母亲大人膝下”，给父母双亲用“父母亲大人膝下”，给妻子用“吾妻妆次”，给丈夫用“夫君尊鉴”，给儿子用“吾儿知悉”，给女儿用“吾女知悉”，给兄长用“某兄尊鉴”，给姐姐用“某姊妆次”，给朋友用“某某仁兄台鉴”；无法判断时按原文称呼直译。排版严格要求：称呼单独占一行并顶格书写；正文另起一行，可分若干段；落款（署名与日期）单独成行；不要写“侨批”二字作为标题或开头。）\n\n英文原文如下：\n" + state.en;
 
       const raw = await callModel([{ role: "user", content: fullPrompt }], TRANSLATE_CONFIG);
 
@@ -1471,7 +1520,7 @@
     const r = state.writeResult || {};
     const classical = r.classical || r.cn || "";
     // 中文竖排信件（装饰页用）
-    document.getElementById('cnLetter').innerHTML = '<span class="lt">侨批</span>' + classical;
+    document.getElementById('cnLetter').innerHTML = renderCnLetterHtml(classical);
 
     // 信件对照页
     document.getElementById('cmpEnLetter2').textContent = state.en;
@@ -1618,18 +1667,81 @@
     fitEnvCnText();
   }
 
-  // 中栏竖排收件人按字数自适应字号，避免溢出
+  // PPT(1) P16：中文信封三栏行楷大字。竖排强制单列、以字号为主、字距克制；
+  // 收件人中栏少字时大字垂直居中略偏上、多字时自动缩号占满；地址/寄件人顶格。
+  // 用 Range 实测竖排内容的真实宽高做二分，避免凭系数误判，也避免旧版用超大
+  // letter-spacing 硬撑导致“父亲”两字被拉散、列宽溢出被裁的问题。
   function fitEnvCnText() {
     const box = document.getElementById('envCnBox');
-    const to = document.getElementById('resEnvTo');
-    if (!box || !to) return;
-    const H = box.clientHeight;
-    if (!H) return;
-    const len = Math.max(1, [...to.textContent].length);
-    let fs = Math.min(48, H * 0.9 / len - 9);
-    fs = Math.max(18, fs);
-    to.style.fontSize = fs + 'px';
+    if (!box) return;
+    const BW = box.clientWidth, BH = box.clientHeight;
+    if (!BW || !BH) return;
+    const fitOne = (id, wFrac, opt) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const H = el.clientHeight;
+      // 固定宽度栏（收件人/寄件人）用真实框宽；width:auto 的地址栏按 max-width 比例给上限，避免循环依赖
+      const W = opt.useClientW ? el.clientWidth : BW * wFrac;
+      if (!H || !W) return;
+      const text = (el.textContent || '').replace(/\s+/g, '');
+      const n = Math.max(1, Array.from(text).length);
+      el.style.whiteSpace = 'nowrap'; // 竖排下禁止换列，空格只作栏内分组间隙
+      el.style.lineHeight = String(opt.lh || 1.12);
+      const measure = (fs, ratio) => {
+        el.style.fontSize = fs.toFixed(2) + 'px';
+        el.style.letterSpacing = (fs * ratio).toFixed(2) + 'px';
+        el.style.paddingTop = '0px';
+        void el.offsetHeight;
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        const b = r.getBoundingClientRect();
+        return { h: b.height, w: b.width };
+      };
+      const targetH = H * opt.fill(n);
+      let lo = opt.min, hi = opt.max, best = opt.min;
+      for (let i = 0; i < 28; i++) {
+        const mid = (lo + hi) / 2;
+        const m = measure(mid, opt.lsRatio);
+        if (m.h <= targetH && m.w <= W * 0.94) { best = mid; lo = mid; }
+        else hi = mid;
+      }
+      let fs = best;
+      let m = measure(fs, opt.lsRatio);
+      // 极端长文本：最小字号仍超高时继续压缩，直到单列能放下（兜底 overflow 裁切）
+      let guard = 0;
+      while (m.h > H * 0.99 && fs > 8 && guard < 48) { fs -= 0.5; m = measure(fs, opt.lsRatio); guard++; }
+      if (opt.center) {
+        const pad = Math.max(0, (H - m.h) * (opt.padRatio == null ? 0.5 : opt.padRatio));
+        el.style.paddingTop = pad.toFixed(1) + 'px';
+      } else {
+        el.style.paddingTop = '0px';
+      }
+    };
+    // to 收件人（中栏）：少字居中略偏上，长称谓自动缩号占满；addr 右栏地址、from 左栏寄件人均顶格
+    fitOne('resEnvTo', 0.32, { useClientW: true, min: 24, max: 80, lsRatio: 0.12, lh: 1.10, center: true, padRatio: 0.44,
+      fill: n => Math.min(0.92, 0.42 + 0.09 * n) });
+    fitOne('resEnvAddr', 0.32, { min: 11, max: 30, lsRatio: 0.26, lh: 1.18, center: false,
+      fill: () => 0.95 });
+    fitOne('resEnvFrom', 0.155, { useClientW: true, min: 11, max: 26, lsRatio: 0.24, lh: 1.18, center: false,
+      fill: () => 0.96 });
   }
+
+  // 视口变化或信封底图加载完成后重新贴合（信封盒高由底图撑开，需等图片就绪）
+  let __fitEnvResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(__fitEnvResizeTimer);
+    __fitEnvResizeTimer = setTimeout(() => {
+      const v = document.getElementById('view-result-env-cn');
+      if (v && v.classList.contains('active')) fitEnvCnText();
+    }, 120);
+  });
+  (function () {
+    const bg = document.getElementById('envCnBg');
+    if (!bg) return;
+    const rerun = () => setTimeout(fitEnvCnText, 60);
+    bg.addEventListener('load', rerun);
+    if (bg.complete && bg.naturalWidth) rerun();
+  })();
 
   // 首次数据就绪：填充 + 重置信封舞台（印章/翻面/装饰）
   function renderResultEnvelope() {
@@ -1677,6 +1789,44 @@
     toggleModal('modalEnvEn');
   }
 
+  // PPT(1) P23/P27：英文原信模态始终只渲染当前英文原文（DIY 输入或 scan OCR），保留开头 Dear 称呼，不混入页面其他文字
+  function openLetterEn() {
+    const body = document.getElementById('modalLetterEnContent');
+    if (body) {
+      // 文物 demo 的 openDemoEnLetter 会把 whiteSpace 改成 normal；这里恢复原文换行保留模式
+      body.style.whiteSpace = 'pre-wrap';
+      body.textContent = state.en || '';
+    }
+    toggleModal('modalLetterEn');
+  }
+
+  // PPT(1) P16：信封页底部“盖章 · Affix the seal”按钮——滚动并高亮印章坞，引导点选印章
+  function focusSealDock() {
+    const dock = document.getElementById('sealDockEnv');
+    if (!dock) return;
+    // 找到真正可滚动的祖先（页面可能是内层 .view 在滚动），把印章坞顶部滚到视口上方少许，让印章组直接可见
+    let sc = document.scrollingElement || document.documentElement;
+    try {
+      let p = dock.parentElement;
+      while (p && p !== document.documentElement) {
+        const oy = getComputedStyle(p).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 4) { sc = p; break; }
+        p = p.parentElement;
+      }
+      const srTop = (sc.getBoundingClientRect && sc !== document.documentElement) ? sc.getBoundingClientRect().top : 0;
+      const delta = dock.getBoundingClientRect().top - srTop - 8;
+      if (sc === document.documentElement || sc === document.body) window.scrollBy({ top: delta, behavior: 'smooth' });
+      else sc.scrollBy({ top: delta, behavior: 'smooth' });
+    } catch (e) {
+      try { dock.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) { dock.scrollIntoView(); }
+    }
+    dock.classList.remove('flash');
+    void dock.offsetWidth; // 重置高亮动画
+    dock.classList.add('flash');
+    setTimeout(() => dock.classList.remove('flash'), 1600);
+    toast('点选下方印章即可加盖 · Tap a seal below to affix it');
+  }
+
   // 信封正反面 3D 翻面
   function flipEnv() {
     const flip = document.getElementById('envFlip');
@@ -1689,20 +1839,23 @@
       img: 'assets/ppt/seals/ruyi-0.png',
       name: '如意章（吉祥章）',
       en: 'Auspicious Seal',
-      enText: 'Placed on the front, symbolizing good fortune and conveying wishes for peace and happiness.',
-      cnText: '吉祥章：置于正面，象征好运，并寄托对和平与幸福的祝愿。'
+      named: false,
+      enText: 'You can place it on the front, symbolizing good fortune and conveying wishes for peace and happiness.',
+      cnText: '如意章：置于正面，象征好运，并寄托对和平与幸福的祝愿。'
     },
     piju: {
       img: 'assets/ppt/seals/piju-1.png',
       name: '批局章',
       en: 'Remittance Bureau Seal',
-      enText: 'Stamped at the center of the back to identify the remittance bureau involved in handling the qiaopi.',
+      named: false,
+      enText: 'You can stamp it at the center of the back to identify the remittance bureau involved in handling the qiaopi.',
       cnText: '批局章：在背面中央加盖，以标明处理钱票的汇兑机构。'
     },
     coverPiju: {
       img: 'assets/pm-swatow-t.png',
       name: '汕头批局戳（SWATOW）',
       en: 'Swatow Remittance Bureau Mark',
+      named: true,
       enText: 'A circular bureau postmark reading “Swatow” (Shantou), marking the remittance bureau that handled and forwarded this qiaopi together with its silver remittance.',
       cnText: '汕头批局戳：圆形邮戳式批局章，印有“汕頭 SWATOW”字样，是经办并转送这封侨批与汇款的批局标识。批局是清末民初兼营家书递送与银钱汇兑的民间机构。'
     },
@@ -1710,7 +1863,8 @@
       img: 'assets/ppt/seals/hufeng-4.png',
       name: '护封章',
       en: 'Security Seal',
-      enText: 'Placed across the back flap and seams to protect the envelope from tampering.',
+      named: false,
+      enText: 'You can place it across the back flap and seams to protect the envelope from tampering.',
       cnText: '护封章：贴在信封背面的封口盖和接缝处，防止信封被擅自拆封。'
     }
   };
@@ -1718,8 +1872,12 @@
     const d = SEAL_INFO[key];
     if (!d) return;
     document.getElementById('sealIntroImg').src = d.img;
-    document.getElementById('sealIntroName').textContent = d.name;
-    document.getElementById('sealIntroEn').textContent = d.en;
+    const nm = document.getElementById('sealIntroName');
+    const en = document.getElementById('sealIntroEn');
+    // PPT(1) P17：如意/批局/护封三枚操作印章的弹窗只保留介绍、不显示章名；封面 SWATOW 章保留名称
+    const showName = !!d.named;
+    if (nm) { nm.textContent = d.name || ''; nm.style.display = showName ? '' : 'none'; }
+    if (en) { en.textContent = d.en || ''; en.style.display = showName ? '' : 'none'; }
     document.getElementById('sealIntroText').innerHTML =
       '<p style="margin:0 0 8px;">' + d.enText + '</p>' +
       '<p style="margin:0; color:#5a4630;">' + d.cnText + '</p>';
@@ -1750,7 +1908,7 @@
       RUYI_SEALS.forEach((s, i) => {
         const d = document.createElement('div');
         d.className = 'dock-item' + (i === 0 ? ' sel' : '');
-        d.innerHTML = '<img class="dock-thumb" src="' + s.src + '" alt="' + s.name + '"><div class="dock-name">' + s.name + '</div>';
+        d.innerHTML = '<img class="dock-thumb" src="' + s.src + '" alt="' + s.name + '">';
         d.addEventListener('click', () => selectRuyi(i));
         rBox.appendChild(d);
       });
@@ -1761,7 +1919,7 @@
       PIJU_SEALS.forEach((s, i) => {
         const d = document.createElement('div');
         d.className = 'dock-item' + (i === 0 ? ' sel' : '');
-        d.innerHTML = '<img class="dock-thumb" src="' + s.src + '" alt="' + s.name + '"><div class="dock-name">' + s.name + '</div>';
+        d.innerHTML = '<img class="dock-thumb" src="' + s.src + '" alt="' + s.name + '">';
         d.addEventListener('click', () => selectPiju(i));
         pBox.appendChild(d);
       });
@@ -1772,7 +1930,7 @@
       HUFENG_SEALS.forEach((s, i) => {
         const d = document.createElement('div');
         d.className = 'dock-item';
-        d.innerHTML = '<img class="dock-thumb" src="' + s.src + '" alt="' + s.name + '"><div class="dock-name">' + s.name + '</div>';
+        d.innerHTML = '<img class="dock-thumb" src="' + s.src + '" alt="' + s.name + '">';
         d.addEventListener('click', () => addSecurity(i));
         hBox.appendChild(d);
       });
@@ -1808,16 +1966,26 @@
     toast('批局章已盖于背面中央 · Bureau seal at back center');
   }
 
+  // PPT(1) P22：把文白家书按换行拆成竖排段落（称呼/正文/落款各自另起一竖列、顶格），并做 HTML 转义
+  function renderCnLetterHtml(text) {
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const paras = String(text || '').split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
+    if (!paras.length) return '';
+    return paras.map(p => '<p class="cn-p">' + esc(p) + '</p>').join('');
+  }
+
   function goResultLetter() {
-    // 渲染中文信
+    // 渲染中文信（按 P22 不再加红色“侨批”题头）
     const r = state.writeResult || state.scanResult || {};
     const classical = r.classical || r.cn || '';
-    document.getElementById('letterCnContent').innerHTML =
-      '<span class="lt-title">侨批</span>' + classical;
-    // 清空装饰
-    document.getElementById('decorLayer2').innerHTML = '';
+    const box = document.getElementById('letterCnContent');
+    if (box) box.innerHTML = renderCnLetterHtml(classical);
+    // 清空旧装饰层（装饰面板已按 P14 移除，保留空层以兼容旧引用）
+    const dl2 = document.getElementById('decorLayer2');
+    if (dl2) dl2.innerHTML = '';
     go('result-letter-cn');
-    setTimeout(fitLetterPaper, 80);
+    requestAnimationFrame(() => setTimeout(fitLetterPaper, 60));
+    setTimeout(fitLetterPaper, 320); // 行楷字体加载后再贴合一次
   }
 
   // 计算竖排信纸尺寸：列高固定让浏览器自然分列，实测 scrollWidth 精确贴合
@@ -1858,7 +2026,7 @@
 
   // 高性能拖拽核心：transform:translate3d（GPU合成，不触发重排）+ 时间戳节流
   // 返回 beginDrag：元素创建后立即调用，接管"从面板拖出"的当前手势
-  function makeDraggable(el, container, startX, startY, offX, offY) {
+  function makeDraggable(el, container, startX, startY, offX, offY, withTrash) {
     el.style.position = 'absolute';
     el.style.left = '0'; el.style.top = '0';
     el.style.margin = '0';
@@ -1866,28 +2034,58 @@
     el.style.touchAction = 'none';
     el.style.willChange = 'transform';
     let x = startX, y = startY, tx = x, ty = y, lastRender = 0;
+    // PPT(1) P18/P19：长按或拖动时浮现垃圾箱，拖入松手即删除（替代左上角 ×）
+    const trashEl = withTrash ? document.getElementById('sealTrash') : null;
+    let pressTimer = null, trashShown = false;
     function render() { el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; }
+    function trashAt(ev) {
+      if (!trashEl || !ev || ev.clientX == null) return false;
+      const r = trashEl.getBoundingClientRect();
+      return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+    }
+    function showTrash() { if (trashEl && !trashShown) { trashShown = true; trashEl.classList.add('show'); } }
+    function hideTrash() { if (trashEl) { trashEl.classList.remove('show', 'hot'); } trashShown = false; }
     render();
     container.appendChild(el);
     function beginDrag(ev) {
       if (ev.stopPropagation) ev.stopPropagation();
       if (ev.preventDefault) ev.preventDefault();
-      let active = true;
+      let active = true, moved = false;
+      const downX = ev.clientX || 0, downY = ev.clientY || 0;
+      if (withTrash) { clearTimeout(pressTimer); pressTimer = setTimeout(showTrash, 300); }
       function move(ev2) {
         if (!active) return;
         const r = container.getBoundingClientRect();
         tx = ev2.clientX - r.left - offX;
         ty = ev2.clientY - r.top - offY;
+        if (!moved && (Math.abs(ev2.clientX - downX) > 6 || Math.abs(ev2.clientY - downY) > 6)) {
+          moved = true; clearTimeout(pressTimer); showTrash();
+        }
         const now = (window.performance && performance.now) ? performance.now() : Date.now();
         if (now - lastRender >= 16) { lastRender = now; x = tx; y = ty; render(); }
+        if (trashEl && trashShown) trashEl.classList.toggle('hot', trashAt(ev2));
       }
-      function up() {
+      function up(evUp) {
         if (!active) return;
         active = false;
+        clearTimeout(pressTimer);
+        if (withTrash && trashEl && trashAt(evUp)) {
+          hideTrash();
+          document.removeEventListener('pointermove', move);
+          document.removeEventListener('pointerup', up);
+          document.removeEventListener('pointercancel', up);
+          removeEnvItem(el);
+          toast('已删除印章 · Seal removed');
+          return;
+        }
         x = tx; y = ty; render();  // 最终位置立即渲染
         document.removeEventListener('pointermove', move);
         document.removeEventListener('pointerup', up);
         document.removeEventListener('pointercancel', up);
+        if (withTrash) {
+          if (trashEl) trashEl.classList.remove('hot');
+          setTimeout(hideTrash, 220);
+        }
       }
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
@@ -1948,11 +2146,11 @@
     const hh = wrap.offsetHeight || 70;
     const cx = layer.clientWidth / 2 - ww / 2;
     const cy = layer.clientHeight / 2 - hh / 2;
-    makeDraggable(wrap, layer, cx, cy, ww / 2, hh / 2);
+    makeDraggable(wrap, layer, cx, cy, ww / 2, hh / 2, true);
 
     envHistory.push(wrap);
     toggleDecorEnv(false);
-    toast(kind === 'hufeng' ? '护封已添加 · 可拖动，点 × 删除' : '已添加 · 按住可拖动，点 × 删除');
+    toast(kind === 'hufeng' ? '护封已添加 · 可拖动，长按拖到垃圾箱删除' : '已添加 · 可拖动，长按拖到垃圾箱删除');
   }
 
   function removeEnvItem(el) {
@@ -2004,10 +2202,10 @@
     let cy = H0 * slot.y - hh / 2;
     cx = Math.max(2, Math.min(W0 - ww - 2, cx));
     cy = Math.max(2, Math.min(H0 - hh - 2, cy));
-    makeDraggable(wrap, layer, cx, cy, ww / 2, hh / 2);
+    makeDraggable(wrap, layer, cx, cy, ww / 2, hh / 2, true);
 
     envHistory.push(wrap);
-    toast('护封已加到背面 · 可拖到封口/接缝，点 × 删除 · Drag on the back');
+    toast('护封已加到背面 · 可拖到封口/接缝；长按拖到垃圾箱删除');
   }
 
   // 撤回上一枚添加的装饰（含护封）
@@ -2022,7 +2220,8 @@
   }
 
   function toggleDecor2(show) {
-    document.getElementById('decorPanel2').classList.toggle('active', show);
+    const p = document.getElementById('decorPanel2');
+    if (p) p.classList.toggle('active', !!show); // PPT(1) P14：面板已移除时安全空转
   }
 
   const POSTMARKS = [
@@ -2036,6 +2235,7 @@
 
   function buildDecorItems2() {
     const sealBox = document.getElementById('sealItems2');
+    if (!sealBox) return; // PPT(1) P14：中文信装饰面板已移除，无需构建
     sealBox.innerHTML = '';
     SEALS.forEach(s => {
       const div = document.createElement('div');
@@ -2132,7 +2332,7 @@
   }
 
   // 截取某页内的目标元素：非当前页临时离屏显示，竖排文字 flatten，截完还原
-  async function captureView(viewEl, targetEl, bg, verticalSelectors) {
+  async function captureView(viewEl, targetEl, bg, verticalSelectors, onShown) {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const wasActive = viewEl.classList.contains('active');
     const prevStyle = viewEl.getAttribute('style');
@@ -2141,6 +2341,8 @@
       viewEl.style.cssText = 'display:flex;z-index:1;opacity:1;';
       await wait(220);
     }
+    // 视图已具备真实尺寸后，允许调用方先重新贴合/排版，再做竖排扁平化与截图
+    if (typeof onShown === 'function') { try { await onShown(); } catch (e) {} }
     const restores = [];
     for (const sel of (verticalSelectors || [])) {
       targetEl.querySelectorAll(sel).forEach(v => restores.push(flattenOne(v, targetEl)));
@@ -2340,12 +2542,20 @@
     // 3. 中文家书（竖排文字）
     onProgress && onProgress(4, '中文家书 Chinese Letter');
     const c3 = await captureView(document.getElementById('view-result-letter-cn'),
-      document.getElementById('letterCnPaper'), '#faf3dd', ['#letterCnContent']);
+      document.getElementById('letterCnPaper'), '#faf3dd', ['#letterCnContent'],
+      async () => {
+        // 截取前在已显示的中文信视图里重新贴合信纸，避免隐藏态尺寸为 0 或行楷字体晚加载导致纸宽高错误
+        if (typeof fitLetterPaper === 'function') {
+          fitLetterPaper(); await wait(140); fitLetterPaper(); await wait(140);
+        }
+      });
     await wait(150);
 
     // 4. 英文家书（横排）
     onProgress && onProgress(5, '英文家书 English Letter');
     const letModal = document.getElementById('modalLetterEn');
+    const letBodyForShot = document.getElementById('modalLetterEnContent');
+    if (letBodyForShot && state.en) letBodyForShot.textContent = state.en; // P23：全览英文信也保留含 Dear 的完整原文
     letModal.classList.add('active');
     await wait(450);
     const c4 = await html2canvas(document.getElementById('modalLetterEnContent'),
@@ -2431,11 +2641,9 @@
     x.strokeStyle = '#c9b280'; x.lineWidth = 3; x.strokeRect(22, 22, W - 44, H - 44);
 
     x.textAlign = 'center';
-    x.fillStyle = '#a8322d';
-    x.font = '700 52px "STXingkai","华文行楷","KaiTi",serif';
-    x.fillText('侨批体验 · 中文全览', W / 2, 88);
-    x.fillStyle = '#8a6a3e'; x.font = 'italic 26px Georgia,serif';
-    x.fillText('Chinese Envelope & Letter', W / 2, 130);
+    // PPT(1) P24：删去“侨批体验 · 中文全览”主标题，仅保留英文副标题并适当上移放大
+    x.fillStyle = '#8a6a3e'; x.font = 'italic 700 34px Georgia,serif';
+    x.fillText('Chinese Envelope & Letter', W / 2, 98);
 
     // 信封卡片
     const ex = 56, ey = 160, ew = W - 112, eh = 600;
@@ -2478,29 +2686,21 @@
     x.strokeStyle = '#c9b280'; x.lineWidth = 3; x.strokeRect(22, 22, W - 44, H - 44);
 
     x.textAlign = 'center';
-    x.fillStyle = '#a8322d'; x.font = '700 46px Georgia,serif';
-    x.fillText('Qiaopi Experience · English Overview', W / 2, 76);
-    x.fillStyle = '#8a6a3e'; x.font = 'italic 26px Georgia,serif';
-    x.fillText('English Envelope & Letter', W / 2, 118);
+    // PPT(1) P25：删去 “Qiaopi Experience · English Overview” 主标题，仅保留英文副标题并上移放大
+    x.fillStyle = '#8a6a3e'; x.font = 'italic 700 34px Georgia,serif';
+    x.fillText('English Envelope & Letter', W / 2, 92);
 
     // 左卡
     const lx = 56, ly = 146, lw = 660, lh = H - ly - 56;
     x.fillStyle = '#fffdf5'; _rr(x, lx, ly, lw, lh, 18); x.fill();
     x.strokeStyle = '#d8c398'; x.lineWidth = 2; x.stroke();
-    const ix = lx + 28, iy = ly + 28, iw = lw - 56, ih = 430;
+    // PPT(1) P25：删去信封图下方的 “Write Your Own Qiaopi” 标题、导语与左下角 “Via Airmail · 航空 · 侨批”；信封图增高填满左卡并居中
+    const ix = lx + 28, iy = ly + 28, iw = lw - 56, ih = lh - 56;
     x.fillStyle = '#fbf5e4'; _rr(x, ix, iy, iw, ih, 10); x.fill();
     if (!_contain(x, cs[2], ix + 8, iy + 8, iw - 16, ih - 16)) {
       x.fillStyle = '#a98c58'; x.font = '22px Georgia,serif'; x.textAlign = 'center';
       x.fillText('(English Envelope)', ix + iw / 2, iy + ih / 2);
     }
-    x.textAlign = 'left';
-    x.fillStyle = '#a8322d'; x.font = 'italic 30px Georgia,serif';
-    x.fillText('Write Your Own Qiaopi', lx + 34, iy + ih + 60);
-    x.fillStyle = '#6f512c'; x.font = '21px Georgia,serif';
-    _wrap(x, 'A century ago, qiaopi carried longing and savings home across the waves. Today, that letter still waits for your pen, holding warmth and wishes.',
-      lx + 34, iy + ih + 102, lw - 68, 32);
-    x.fillStyle = '#8a6a3e'; x.font = '18px Georgia,serif';
-    x.fillText('Via Airmail · 航空 · 侨批', lx + 34, ly + lh - 32);
 
     // 右卡：英文家书
     const rx = lx + lw + 32, ry = 146, rw = W - rx - 56, rh = H - ry - 56;
@@ -2548,8 +2748,8 @@
     if (img) img.src = cur.toDataURL('image/jpeg', 0.92);
     const tag = document.getElementById('ovTag');
     if (tag) tag.textContent = ovIndex === 0
-      ? '中文全览（竖版）· Chinese Overview'
-      : '英文全览（横版）· English Overview';
+      ? '中文版本 · Chinese Version'
+      : '英文版本 · English Version';
   }
 
   function ovFlip() {
@@ -2982,7 +3182,7 @@
 
       // —— 第 2 步：DeepSeek 负责中文翻译与文白结合家书 ——
       setScanBar("work", '<span style="color:#8a6d1f;">📝</span><span style="color:#8a6d1f;">识别完成，DeepSeek 正在翻译并撰写家书 · Translating…</span>');
-      const trPrompt = "下面是通过 OCR 从一张清末民初侨批/家书图片识别出的文字（可能有少量识别错误，且中英混杂）。请在理解原意后完成两部分，严格使用给定标题、不要额外解释：\n\n【中文翻译】\n（若原文为英文或其他外文，给出通顺的中文翻译；若本身是中文/文言手写，则整理为通顺简体中文，并保留全部关键信息，如汇款金额、家人安排、平安问候等）\n\n【文白结合】\n（仿清末民初侨批风格，改写为文白夹杂、恭敬恳切的家书；按内容选用“母亲大人膝下”或“父亲大人膝下”等称谓，保留原文的汇款、嘱托与思念之意）\n\nOCR 原文如下：\n\"\"\"\n" + ocrText + "\n\"\"\"";
+      const trPrompt = "下面是通过 OCR 从一张清末民初侨批/家书图片识别出的文字（可能有少量识别错误，且中英混杂）。请在理解原意后完成两部分，严格使用给定标题、不要额外解释：\n\n【中文翻译】\n（若原文为英文或其他外文，给出通顺的中文翻译；若本身是中文/文言手写，则整理为通顺简体中文，并保留全部关键信息，如汇款金额、家人安排、平安问候等）\n\n【文白结合】\n（仿清末民初侨批风格，改写为文白夹杂、恭敬恳切的家书，保留原文的汇款、嘱托与思念之意。称谓必须依据 OCR 原文开头的 Dear xxx 判断，不得固定写成母亲：给父亲用“父亲大人膝下”，给母亲用“母亲大人膝下”，给双亲用“父母亲大人膝下”，给妻子用“吾妻妆次”，给丈夫用“夫君尊鉴”，给儿子用“吾儿知悉”，给女儿用“吾女知悉”，给兄长用“某兄尊鉴”，给姐姐用“某姊妆次”，给朋友用“某某仁兄台鉴”；无法判断时按原文称呼直译。排版严格要求：称呼单独占一行并顶格，正文另起一行、可分若干段，落款单独成行；不要写“侨批”二字作为标题或开头。）\n\nOCR 原文如下：\n\"\"\"\n" + ocrText + "\n\"\"\"";
       const trRaw = await callModel([{ role: "user", content: trPrompt }], TRANSLATE_CONFIG);
 
       function extractSection(text, marker) {
@@ -3053,7 +3253,7 @@
     state.en = r.en;
 
     // 中文竖排信件（装饰页用）
-    document.getElementById("cnLetter").innerHTML = '<span class="lt">侨批</span>' + (r.classical || r.cn || "");
+    document.getElementById("cnLetter").innerHTML = renderCnLetterHtml(r.classical || r.cn || "");
 
     // 信件对照页
     document.getElementById("cmpEnLetter2").textContent = r.en;
