@@ -943,6 +943,15 @@
     #resEnvAddr,#resEnvFrom{ font-size:12px; }
     .dock-item{ width:56px; } .dock-thumb{ width:52px; height:52px; }
   }
+
+  /* 手机窄屏：结果页头部改为两行——第一行返回/操作，第二行居中标题，避免长标题与返回、眼睛按钮重叠 */
+  @media (max-width:480px){
+    .result-header{ flex-wrap:wrap; row-gap:2px; }
+    .result-header .result-title{
+      order:5; flex:0 0 100%; width:100%;
+      text-align:center; white-space:normal; line-height:1.35;
+    }
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.11/dist/html2canvas-pro.min.js"></script>
 </head>
@@ -1407,7 +1416,7 @@
   <div class="modal-overlay" id="modalSealIntro" onclick="if(event.target===this)toggleModal('modalSealIntro')">
     <div class="modal-box seal-intro-box">
       <button class="modal-close" onclick="toggleModal('modalSealIntro')">×</button>
-      <img class="seal-intro-img" id="sealIntroImg" src="" alt="">
+      <img class="seal-intro-img" id="sealIntroImg" alt="">
       <div class="seal-intro-name" id="sealIntroName"></div>
       <div class="seal-intro-en" id="sealIntroEn"></div>
       <div class="seal-intro-text" id="sealIntroText"></div>
@@ -2819,7 +2828,7 @@
   }
   function closeSavePreview() {
     document.getElementById('savePreview').classList.remove('active');
-    document.getElementById('spImg').src = '';
+    document.getElementById('spImg').removeAttribute('src');
   }
 
   function downloadCanvas(canvas, filename) {
