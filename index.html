@@ -912,13 +912,24 @@
     border:2px solid #fff; box-shadow:0 0 0 2px rgba(31,95,168,.45);
     transform:translate(-50%,-50%);
   }
+  /* PPT(2) P15：卡片外移到信封两侧空白带，避免压住文物信封上的毛笔字；
+     宽度/字号/坐标由 layoutDemoAnno() 按视口实测写入（--acw/--afs） */
+  #demoFlip{ --acw:104px; --afs:10px; }
+  #demoFlip.anno-on .env-back{ overflow:visible; }
   .anno-card{
-    position:absolute; max-width:47%; background:rgba(250,247,236,.95); border:1px solid #1f5fa8;
-    border-radius:6px; padding:3px 7px; font-size:10px; line-height:1.35; color:#163a63;
-    box-shadow:0 2px 8px rgba(0,0,0,.20);
+    position:absolute; left:-9999px; top:0; width:var(--acw); max-width:none;
+    box-sizing:border-box; background:rgba(250,247,236,.97); border:1px solid #1f5fa8;
+    border-radius:6px; padding:3px 7px; font-size:var(--afs); line-height:1.32; color:#163a63;
+    box-shadow:0 2px 8px rgba(0,0,0,.22);
+    opacity:0; overflow-wrap:break-word; word-break:break-word;
   }
-  .anno-card b{ display:block; font-size:10.5px; letter-spacing:.3px; }
-  .anno-card span{ color:#3a5878; font-size:9.5px; }
+  .anno-card.placed{ opacity:1; }
+  .anno-card b{ display:block; font-size:calc(var(--afs) + .5px); letter-spacing:.2px; line-height:1.28; }
+  .anno-card span{ color:#3a5878; font-size:calc(var(--afs) - .5px); }
+  @media (max-width:430px){
+    .anno-card{ padding:2px 6px; border-radius:5px; }
+    .anno-dot{ width:11px; height:11px; }
+  }
   .demo-letter-img{ width:100%; display:block; border:1px solid #c9b280; border-radius:3px; box-shadow:0 6px 18px rgba(80,55,25,.22); }
   .demo-save-row{ display:flex; gap:10px; margin-top:12px; }
   .demo-save-row .btn{ margin-top:0; }
@@ -2867,6 +2878,7 @@
     const eb = document.getElementById('decorLayerEnvBack'); if (eb) eb.innerHTML = '';
     const ef = document.getElementById('envFlip'); if (ef) ef.classList.remove('flipped');
     const df = document.getElementById('demoFlip'); if (df) df.classList.remove('flipped');
+    if (typeof resetDemoAnnoChrome === 'function') resetDemoAnnoChrome(df);
     ['demoAnnoFront','demoAnnoBack'].forEach(id => { const l = document.getElementById(id); if (l) l.classList.add('hidden'); });
     const de = document.getElementById('demoEyeBtn'); if (de) de.classList.remove('active');
     document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
@@ -3000,19 +3012,21 @@
     '<p style="margin:0 0 14px;text-indent:2em;">If we are both safe and sound, that is all I could wish for. Please take care! With all my love and best wishes.</p>' +
     '<p style="margin:0;">Your loving,</p><p style="margin:2px 0 0 0;">Mumian</p>';
 
-  // 8 个英文部位标签（坐标为相对文物图片自身的百分比，浏览器端可微调）
+  // 8 个英文部位标签：x/y 是蓝点在文物图上的百分比坐标；
+  // 卡片不再使用旧的 cx/cy 图内坐标，统一由 layoutDemoAnno() 排到信封两侧。
+  // 可选 side:'L'/'R' 强制指定卡片所在侧；不写则按锚点 x 是否过中线自动分侧。
   const DEMO_ANNO = {
     front: [
-      { x:43, y:20, cx:31, cy:1.5, en:'Recipient', cn:'收批人' },
-      { x:88, y:13, cx:46, cy:15.5, en:'Auspicious Seal', cn:'如意印章' },
-      { x:15, y:52, cx:2,  cy:33, en:'Remittance', cn:'批款' },
-      { x:13, y:62, cx:2,  cy:63, en:'Sender Address', cn:'寄批地' },
-      { x:14, y:77, cx:15, cy:88, en:'Sender', cn:'寄批人' },
-      { x:86, y:57, cx:50, cy:63, en:'Delivery Address', cn:'收批地' }
+      { x:43, y:20, en:'Recipient', cn:'收批人' },
+      { x:88, y:13, en:'Auspicious Seal', cn:'如意印章' },
+      { x:15, y:52, en:'Remittance', cn:'批款' },
+      { x:13, y:62, en:'Sender Address', cn:'寄批地' },
+      { x:14, y:77, en:'Sender', cn:'寄批人' },
+      { x:86, y:57, en:'Delivery Address', cn:'收批地' }
     ],
     back: [
-      { x:33, y:52, cx:52, cy:40, en:'Remittance Bureau Seal', cn:'批局印章' },
-      { x:33, y:74, cx:50, cy:80, en:'Security Seal', cn:'护封印章' }
+      { x:36, y:52, en:'Remittance Bureau Seal', cn:'批局印章' },
+      { x:45, y:87, en:'Security Seal', cn:'护封印章' }
     ]
   };
   let demoAnnoRendered = false;
@@ -3029,7 +3043,7 @@
     if (eye) eye.classList.remove('active');
     go('demo-env');
     renderDemoAnno();
-    requestAnimationFrame(() => setTimeout(alignBackAnno, 140));
+    resetDemoAnnoChrome(flip); requestAnimationFrame(function () { alignBackAnno(); if (demoAnnoOpen()) layoutDemoAnno(); }); setTimeout(function () { alignBackAnno(); if (demoAnnoOpen()) layoutDemoAnno(); }, 200);
     toast('示例文物 · Demo artifact');
   }
 
@@ -3050,7 +3064,7 @@
         const line = document.createElementNS(NS, 'line');
         line.setAttribute('class', 'anno-line');
         line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
-        line.setAttribute('x2', a.cx); line.setAttribute('y2', a.cy);
+        line.setAttribute('x2', a.x); line.setAttribute('y2', a.y);
         svg.appendChild(line);
         const dot = document.createElement('div');
         dot.className = 'anno-dot';
@@ -3058,7 +3072,7 @@
         layer.appendChild(dot);
         const card = document.createElement('div');
         card.className = 'anno-card';
-        card.style.left = a.cx + '%'; card.style.top = a.cy + '%';
+        // card left/top computed by layoutDemoAnno()
         card.innerHTML = '<b>' + a.en + '</b><span>' + a.cn + '</span>';
         layer.appendChild(card);
       });
@@ -3069,30 +3083,180 @@
   }
 
   // 背面 image6 为 object-fit:contain，需让标注层与实际图片矩形重合
-  function alignBackAnno() {
+  // 背面 image6 为 object-fit:contain 且 img 有 6px 内边距；标注层精确覆盖“图片实际绘制矩形”，
+  // 使 DEMO_ANNO.back 的 x/y 百分比直接对应原始图片像素坐标（手机/桌面一致）
+  function alignBackAnno(cb) {
     const flip = document.getElementById('demoFlip');
     if (!flip) return;
     const back = flip.querySelector('.env-back');
     const layer = document.getElementById('demoAnnoBack');
     const img = back ? back.querySelector('img.back-bg') : null;
     if (!back || !layer || !img) return;
-    const bw = back.clientWidth, bh = back.clientHeight;
-    if (!bw || !bh) return;
     const place = () => {
-      const ir = (img.naturalWidth || 1) / (img.naturalHeight || 1);
-      const br = bw / bh;
+      const ir0 = (img.naturalWidth || 1) / (img.naturalHeight || 1);
+      const ir = img.getBoundingClientRect();
+      if (!ir.width || !ir.height) return;
+      const ics = getComputedStyle(img);
+      const padL = parseFloat(ics.paddingLeft) || 0;
+      const padR = parseFloat(ics.paddingRight) || 0;
+      const padT = parseFloat(ics.paddingTop) || 0;
+      const padB = parseFloat(ics.paddingBottom) || 0;
+      // img 内容盒（object-fit 作用区域）
+      const cw = Math.max(1, ir.width - padL - padR);
+      const ch = Math.max(1, ir.height - padT - padB);
+      const cx = ir.left + padL;
+      const cy = ir.top + padT;
+      // 在内容盒内按 contain 计算图片实际矩形
       let w, h;
-      if (ir > br) { w = bw; h = bw / ir; } else { h = bh; w = bh * ir; }
-      layer.style.left = ((bw - w) / 2) + 'px';
-      layer.style.top = ((bh - h) / 2) + 'px';
+      if (ir0 > cw / ch) { w = cw; h = cw / ir0; } else { h = ch; w = ch * ir0; }
+      const picL = cx + (cw - w) / 2;
+      const picT = cy + (ch - h) / 2;
+      // 换算为相对 .env-back 内边距盒（绝对定位包含块）的偏移
+      const br = back.getBoundingClientRect();
+      const bcs = getComputedStyle(back);
+      const bdrL = parseFloat(bcs.borderLeftWidth) || 0;
+      const bdrT = parseFloat(bcs.borderTopWidth) || 0;
+      layer.style.left = (picL - br.left - bdrL) + 'px';
+      layer.style.top = (picT - br.top - bdrT) + 'px';
       layer.style.width = w + 'px';
       layer.style.height = h + 'px';
       layer.style.right = 'auto';
       layer.style.bottom = 'auto';
+      if (typeof cb === 'function') cb();
     };
     if (img.complete && img.naturalWidth) place();
-    else img.onload = place;
+    else img.addEventListener('load', place, { once: true });
   }
+
+  // ===== PPT(2) P15：英文注解改为“信封两侧外置卡片 + 引线”，不遮挡信封毛笔字 =====
+  function demoAnnoOpen() {
+    const f = document.getElementById('demoAnnoFront');
+    return !!(f && !f.classList.contains('hidden'));
+  }
+
+  // 退出注解 / 重置时，恢复信封原宽度与背面 overflow
+  function resetDemoAnnoChrome(flip) {
+    flip = flip || document.getElementById('demoFlip');
+    if (!flip) return;
+    flip.classList.remove('anno-on');
+    flip.style.width = '';
+  }
+
+  // 依据视口实测，把正/背面卡片排到信封两侧空白带
+  function layoutDemoAnno() {
+    const flip = document.getElementById('demoFlip');
+    const view = document.getElementById('view-demo-env');
+    const front = document.getElementById('demoAnnoFront');
+    const back = document.getElementById('demoAnnoBack');
+    if (!flip || !view || !front || !back) return;
+    if (!demoAnnoOpen()) return;
+
+    const vr = view.getBoundingClientRect();
+    if (vr.width < 10) return;
+    const vw = vr.width;
+
+    // 卡片宽 / 字号 / 与信封的水平间距，按可用宽度分档（窄屏连续兜底）
+    let CW, FS, GAP;
+    if (vw >= 560)      { CW = 128; FS = 10.5; GAP = 14; }
+    else if (vw >= 430) { CW = 104; FS = 10;   GAP = 10; }
+    else                { CW = 86;  FS = 9.3;  GAP = 8;  }
+    const EDGE = 6;
+    const cx = vr.left + vr.width / 2;
+    const hardL = vr.left + EDGE;
+    const hardR = vr.right - EDGE;
+
+    // 两侧都要放得下 “卡片 + 间距”，反推注解态信封最大宽度
+    let Wf = Math.min(318, 2 * (cx - hardL - GAP - CW), 2 * (hardR - cx - GAP - CW));
+    const MINF = 158;
+    if (Wf < MINF) {
+      Wf = MINF;
+      CW = Math.max(58, Math.floor(Math.min(cx - Wf / 2 - GAP - hardL, hardR - (cx + Wf / 2) - GAP)));
+    }
+    Wf = Math.max(140, Math.round(Wf));
+
+    flip.style.setProperty('--acw', CW + 'px');
+    flip.style.setProperty('--afs', FS + 'px');
+    flip.style.width = Wf + 'px';
+    flip.classList.add('anno-on');
+    void flip.offsetWidth; // 强制 reflow，确保随后量到新尺寸
+
+    layoutOneLayer(front, DEMO_ANNO.front, CW, GAP);
+    // 背面是 object-fit:contain，先对齐实际图片矩形，再在回调里布局卡片
+    alignBackAnno(function () { layoutOneLayer(back, DEMO_ANNO.back, CW, GAP, 8); });
+    // 图片若尚未就绪 / 字体换行变化，延时二次校正（幂等）
+    setTimeout(function () {
+      alignBackAnno(function () { layoutOneLayer(back, DEMO_ANNO.back, CW, GAP, 8); });
+    }, 120);
+  }
+
+  // 在一个注解层内，把卡片分到左右轨道、做同侧重叠推开，并重连引线
+  function layoutOneLayer(layer, items, CW, GAP, pad) {
+    if (!layer || layer.classList.contains('hidden')) return;
+    const W = layer.clientWidth, H = layer.clientHeight;
+    if (W < 10 || H < 10 || !items || !items.length) return;
+    const cards = Array.prototype.slice.call(layer.querySelectorAll('.anno-card'));
+    const lines = Array.prototype.slice.call(layer.querySelectorAll('.anno-line'));
+    if (cards.length !== items.length) return;
+
+    cards.forEach(function (c) { c.style.width = CW + 'px'; });
+
+    const groups = { L: [], R: [] };
+    items.forEach(function (a, i) {
+      const side = a.side || (a.x < 50 ? 'L' : 'R');
+      groups[side].push(i);
+    });
+
+    const VGAP = 8;
+    ['L', 'R'].forEach(function (side) {
+      const idxs = groups[side].slice().sort(function (i, j) { return items[i].y - items[j].y; });
+      if (!idxs.length) return; // 该侧没有卡片（如背面两个标签都在左侧）
+      const placed = idxs.map(function (i) {
+        const h = cards[i].offsetHeight || 34;
+        const anchorY = items[i].y / 100 * H;
+        return { i: i, h: h, top: anchorY - h / 2 };
+      });
+      // 同侧重叠：自上而下顺序推开
+      for (let k = 1; k < placed.length; k++) {
+        const prev = placed[k - 1], cur = placed[k];
+        if (cur.top < prev.top + prev.h + VGAP) cur.top = prev.top + prev.h + VGAP;
+      }
+      // 底部超出则整体上移；顶部至少留 4px
+      const last = placed[placed.length - 1];
+      const overBottom = last.top + last.h - (H + 4);
+      if (overBottom > 0) placed.forEach(function (p) { p.top -= overBottom; });
+      const first = placed[0];
+      if (first.top < -4) { const d = -4 - first.top; placed.forEach(function (p) { p.top += d; }); }
+
+      placed.forEach(function (p) {
+        const a = items[p.i], card = cards[p.i], line = lines[p.i];
+        const gapOut = GAP + (pad || 0);
+    const left = (side === 'L') ? (-gapOut - CW) : (W + gapOut);
+        card.style.left = left + 'px';
+        card.style.top = p.top + 'px';
+        card.classList.add('placed');
+        // 引线外端 = 卡片靠图一侧边的垂直中点（换算到 0..100 的 SVG viewBox，允许越界）
+        const edgeXpx = (side === 'L') ? (left + CW) : left;
+        const edgeYpx = p.top + p.h / 2;
+        const x2 = edgeXpx / W * 100;
+        const y2 = edgeYpx / H * 100;
+        if (line) {
+          line.setAttribute('x1', a.x);
+          line.setAttribute('y1', a.y);
+          line.setAttribute('x2', x2.toFixed(2));
+          line.setAttribute('y2', y2.toFixed(2));
+        }
+      });
+    });
+  }
+
+  let __demoAnnoRzT = null;
+  function relayoutDemoAnnoSoon() {
+    if (__demoAnnoRzT) clearTimeout(__demoAnnoRzT);
+    __demoAnnoRzT = setTimeout(function () { if (demoAnnoOpen()) layoutDemoAnno(); }, 120);
+  }
+  window.addEventListener('resize', relayoutDemoAnnoSoon);
+  window.addEventListener('orientationchange', function () { setTimeout(relayoutDemoAnnoSoon, 260); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (demoAnnoOpen()) layoutDemoAnno(); });
 
   function toggleDemoAnno() {
     const f = document.getElementById('demoAnnoFront');
@@ -3103,22 +3267,28 @@
     f.classList.toggle('hidden', !show);
     b.classList.toggle('hidden', !show);
     if (btn) btn.classList.toggle('active', show);
+    const flip = document.getElementById('demoFlip');
     if (show) {
       renderDemoAnno();
-      requestAnimationFrame(() => setTimeout(alignBackAnno, 80));
+      if (flip) flip.classList.add('anno-on');
+      layoutDemoAnno();
+      requestAnimationFrame(function () { alignBackAnno(); if (demoAnnoOpen()) layoutDemoAnno(); });
+      setTimeout(function () { alignBackAnno(); if (demoAnnoOpen()) layoutDemoAnno(); }, 180);
+    } else {
+      resetDemoAnnoChrome(flip);
     }
   }
 
   function flipDemoEnv() {
     const flip = document.getElementById('demoFlip');
     if (flip) flip.classList.toggle('flipped');
-    setTimeout(alignBackAnno, 620);
+    setTimeout(function () { alignBackAnno(); if (demoAnnoOpen()) layoutDemoAnno(); }, 620);
   }
 
   function goDemoLetter() { go('demo-letter'); }
   function goDemoEnvBack() {
     go('demo-env');
-    requestAnimationFrame(() => setTimeout(alignBackAnno, 120));
+    requestAnimationFrame(function () { alignBackAnno(); if (demoAnnoOpen()) layoutDemoAnno(); }); setTimeout(function () { alignBackAnno(); if (demoAnnoOpen()) layoutDemoAnno(); }, 180);
   }
 
   // demo 英文信：固定 P6 全文（innerHTML 排版，临时关闭 pre-wrap）
