@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>侨批体验 · Write Your Own Qiaopi</title>
-<meta name="qiaopi-build" content="p4final1223a">
+<meta name="qiaopi-build" content="p5final1223a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%236b4423'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f0e2c0' font-family='serif'%3E批%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
@@ -1526,7 +1526,7 @@
         return m ? m[1].trim() : "";
       }
       const cn = extractSection(raw, "中文翻译");
-      const classical = extractSection(raw, "文白结合");
+      const classical = applySignatureName(extractSection(raw, "文白结合"), state.fromName);
       state.writeResult = { cn: cn, classical: classical };
       state.entry = 'write';
       renderResult();
@@ -1989,6 +1989,16 @@
   }
 
   // PPT(1) P22：把文白家书按换行拆成竖排段落（称呼/正文/落款各自另起一竖列、顶格），并做 HTML 转义
+  // 把文白家书落款处的自称“吾”替换为写信人姓名；正文自称“吾”（如“吾客居…”）保留。
+  // 仅命中落款“吾 + 敬语”，避免误伤正文；用函数返回避免名字中的 $ 被当作替换模式。
+  function applySignatureName(text, name) {
+    const t = String(text || '');
+    const nm = String(name || '').trim();
+    if (!nm) return t;
+    return t.replace(/吾(\s*)(谨上|顿首|叩首|谨叩|拜上|敬上|拜手|百拜|鞠躬|谨启|敬启|拜启|手启|手书|上言|谨白|敬白)/g,
+      function (m, sp, honorific) { return nm + sp + honorific; });
+  }
+
   function renderCnLetterHtml(text) {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const paras = String(text || '').split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
@@ -3582,6 +3592,8 @@
   function renderScanResult() {
     const r = state.scanResult;
     state.en = r.en;
+    // 落款“吾”替换为写信人姓名（此时 state.fromName 已在 scanNext 就绪），写回 r 使 goResultLetter 同步
+    if (r) r.classical = applySignatureName(r.classical || "", state.fromName);
 
     // 中文竖排信件（装饰页用）
     document.getElementById("cnLetter").innerHTML = renderCnLetterHtml(r.classical || r.cn || "");
